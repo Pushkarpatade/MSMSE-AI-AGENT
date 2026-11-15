@@ -1,0 +1,7 @@
+streamlit
+groq
+google-generativeai
+qdrant-client
+python-dotenv
+PyPDF2
+gTTS
