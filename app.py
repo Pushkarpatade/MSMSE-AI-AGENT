@@ -279,7 +279,7 @@ with tab_chat:
                 
                 # Proactive vector search mockup for schemes
                 trigger_words = ["lkh", "lakh", "loan", "scheme", "subsidy", "compare"]
-                if any(w in effective_input.lower() for w in trigger_words) and not agent.is_out_of_scope(effective_input):
+                if any(w in effective_input.lower() for w in trigger_words) and not agent.is_out_of_box_query(effective_input):
                     st.info("🔍 Searching Government Schemes Vector Database...")
                     st.success(
                         "📊 **Matched Live Government Schemes:**\n"
