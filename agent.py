@@ -209,10 +209,13 @@ class BharatAgent:
 
     def is_asking_about_pdf(self, text):
         clean = text.lower().strip()
+        # Resilient to typos like 'tel', 'tll', 'tel more about pdf', etc.
+        if any(w in clean for w in ["pdf", "profile", "document", "uploaded", "uploded"]):
+            if not re.search(r"\b(top\s*\d+|list\s*\d+)\b", clean):
+                return True
         patterns = [
-            r"\b(tell (me )?about (my )?(pdf|profile|business|details|doc))\b",
-            r"\b(what did i upload|explain my pdf|read my pdf|who am i|show my profile)\b",
-            r"^(tell about my pdf|tell me about my pdf|my pdf|pdf summary|about pdf)$"
+            r"\b(tel|tell|tll|say|explain|show|read|detail|details|summary|summarize|what|info|about)\b.*(pdf|profile|business|doc|file)",
+            r"\b(who am i|my enterprise|my business|what did i upload)\b"
         ]
         return any(re.search(p, clean) for p in patterns)
 
@@ -605,6 +608,10 @@ Please load **'Sample 1 (Agro MSME - â‚¹14L)'** or **'Sample 2 (Textile Unit - â
                 if "kisan agro" in mc or "agro" in mc or "14 lakh" in mc:
                     is_agro = True
                     break
+
+        # If still not determined, default to Section 2 active benchmark profile (Kisan Agro)
+        if not is_textile and not is_agro:
+            is_agro = True
 
         last_topic = self.extract_last_topic(history)
 

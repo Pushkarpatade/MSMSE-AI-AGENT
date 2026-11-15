@@ -110,6 +110,11 @@ except Exception:
 # Instantiate Agent fresh (avoids stale cache bugs)
 agent = BharatAgent(api_key=api_key)
 
+# Initialize default benchmark profile per System Spec Section 2
+if 'business_context' not in st.session_state:
+    st.session_state['business_context'] = BENCHMARK_PROFILES["agro"]
+    st.session_state['verification_report'] = agent.verify_government_documents(BENCHMARK_PROFILES["agro"])
+
 # Hero Header
 st.markdown("""
 <div class="hero-banner">
