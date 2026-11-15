@@ -124,13 +124,35 @@ class BharatAgent:
                 return False
         return True
 
+    def is_casual_or_status_query(self, text):
+        clean = text.lower().strip()
+        patterns = [
+            r"going\s*on",
+            r"whtqa",
+            r"what\s*going",
+            r"wht\s*going",
+            r"\b(how\s*are\s*you|how\s*r\s*u|how\s*is\s*it\s*going|how\s*you\s*doing)\b",
+            r"\b(what'?s\s*up|whats\s*up|wassup|sup)\b",
+            r"\b(kya\s*chal|kaisa\s*hai|sab\s*theek|kya\s*hal)\b",
+            r"\b(what('?s|\s+is)?\s*happening)\b"
+        ]
+        return any(re.search(p, clean) for p in patterns)
+
+    def is_self_intro_query(self, text):
+        clean = text.lower().strip()
+        patterns = [
+            r"\b(who\s*are\s*you|what\s*is\s*(a\s*)?ca\s*advisory|what\s*do\s*you\s*do|introduce\s*yourself|what\s*can\s*you\s*do|tell\s*me\s*about\s*yourself)\b"
+        ]
+        return any(re.search(p, clean) for p in patterns)
+
     def is_greeting(self, text):
         clean = text.lower().strip()
-        greetings = [
-            r"^(hi|hello|hey|namaste|what\s*(is\s*)?going\s*on|what'?s\s*up|whats\s*going\s*on|how\s*are\s*you|who\s*are\s*you)(\s*.*)?$",
-            r"^(good\s*(morning|afternoon|evening)|kya\s*chal\s*raha\s*hai|kaisa\s*hai)$"
+        if self.is_casual_or_status_query(text) or self.is_self_intro_query(text):
+            return False
+        patterns = [
+            r"\b(hi|hello|hey|heyy|namaste|namaskar|pranam|good\s*morning|good\s*afternoon|good\s*evening)\b"
         ]
-        return any(re.search(p, clean) for p in greetings)
+        return any(re.search(p, clean) for p in patterns)
 
     def is_asking_about_pdf(self, text):
         clean = text.lower().strip()
@@ -167,6 +189,9 @@ class BharatAgent:
             r"\b(capital\s+of|largest\s+country|population\s+of)\b"
         ]
         return any(re.search(p, clean) for p in off_topic_patterns)
+
+    def is_out_of_scope(self, text):
+        return self.is_out_of_box_query(text)
 
     def extract_document_info(self, text_content, filename=""):
         combined = (text_content + " " + filename).lower()
@@ -350,6 +375,27 @@ class BharatAgent:
         is_textile = "Kashi Silk" in context or "48 Lakhs" in context
         is_agro = "Kisan Agro" in context or "14 Lakhs" in context
         
+        # Try real LLM (Groq) if configured and working
+        if self.groq_client:
+            try:
+                system_msg = SYSTEM_PROMPT_DIRECTIVE + f"\n\nCURRENT BUSINESS CONTEXT:\n{context}\n\nLanguage Preference: {language}"
+                groq_messages = [{"role": "system", "content": system_msg}]
+                if history:
+                    for h in history[-4:]:
+                        r = "user" if h.get("role") == "user" else "assistant"
+                        groq_messages.append({"role": r, "content": h.get("content", "")})
+                groq_messages.append({"role": "user", "content": user_input})
+                resp = self.groq_client.chat.completions.create(
+                    model="llama-3.3-70b-versatile",
+                    messages=groq_messages,
+                    temperature=0.7,
+                    max_tokens=600
+                )
+                if resp and resp.choices and resp.choices[0].message.content:
+                    return resp.choices[0].message.content
+            except Exception:
+                pass
+
         # Check previous conversation messages for continuity
         last_bot_msg = ""
         if history and len(history) > 0:
@@ -358,7 +404,26 @@ class BharatAgent:
                     last_bot_msg = m.get("content", "").lower()
                     break
 
-        # 2. SHORT FRIENDLY GREETINGS (Rule 6 - No repetitive essays!)
+        # 2. CASUAL / STATUS QUERIES: "what's going on", "how are you", "kya chal raha hai" (Rule 6)
+        if self.is_casual_or_status_query(user_input):
+            if is_agro:
+                return "Hey Sunil ji! Everything is going great on my end. I'm actively tracking Kisan Agro Food Processors—your MUDRA Kishor application is ready to draft, and your GST exemption is active. How is the agro processing work coming along today?"
+            elif is_textile:
+                return "Hey Anjali ji! All going wonderfully. I'm monitoring Kashi Silk & Handloom—your 35% PMEGP subsidy draft is set, and your GST compliance is fully verified. How is business at the weaving unit today?"
+            else:
+                return "Hey! Everything is going great on my end—just keeping an eye on the latest MSME loan schemes, subsidy rules, and compliance updates. How are things with you and your business today?"
+
+        # 3. SELF-INTRO / WHAT DO YOU DO
+        if self.is_self_intro_query(user_input):
+            return (
+                "Namaste! I am BharatAgentic, your dedicated 24/7 autonomous MSME Business Advisor and compliance consultant. Think of me as your in-house CA and government subsidy specialist. I help Indian entrepreneurs with:\n\n"
+                "• **Government Subsidies & Loans:** Collateral-free MUDRA loans (up to ₹10L) and 35% PMEGP capital subsidies.\n"
+                "• **Regulatory Compliance:** Verifying Udyam registrations and Section 22 GST exemptions.\n"
+                "• **Auto-Drafting Applications:** Generating ready-to-submit bank application forms without expensive consulting fees.\n\n"
+                "How can I help your business grow today?"
+            )
+
+        # 4. SHORT FRIENDLY GREETINGS (Rule 6 - No repetitive essays!)
         if self.is_greeting(user_input):
             if is_agro:
                 return "Namaste Sunil ji! How can I assist Kisan Agro Food Processors with loans, subsidies, or compliance today?"
@@ -367,7 +432,7 @@ class BharatAgent:
             else:
                 return "Namaste! I am your MSME Advisor. How can I assist your business with loans, subsidies, or compliance today?"
 
-        # 3. AMBIGUOUS ABBREVIATIONS (Rule 3)
+        # 5. AMBIGUOUS ABBREVIATIONS (Rule 3)
         ambiguous_word = self.is_ambiguous(user_input)
         if ambiguous_word:
             return (
@@ -519,19 +584,18 @@ class BharatAgent:
                     "Under Section 22 of the CGST Act, micro-enterprises with annual turnover under **₹40 Lakhs (for goods)** or **₹20 Lakhs (for services)** are legally exempt from GST registration."
                 )
 
-        # 10. DEFAULT FRIENDLY RESPONSE
+        # 10. DEFAULT CONVERSATIONAL RESPONSE (Never robotic or repetitive!)
         if is_agro:
             return (
-                "Sunil ji, I am tracking **Kisan Agro Food Processors**. "
-                "You can ask me about your MUDRA Kishor eligibility, GST exemption rules, or ask 'What should I do next?' to proceed!"
+                "Sunil ji, I'm right here with **Kisan Agro Food Processors**! "
+                "We can look into your ₹4.5L MUDRA Kishor machinery loan, verify your Udyam portal steps, or review your GST exemption under Section 22. What would you like to tackle next?"
             )
         elif is_textile:
             return (
-                "Anjali ji, I am tracking **Kashi Silk & Handloom Weaving Unit**. "
-                "You can ask me about your 35% PMEGP capital subsidy, GST compliance, or ask 'What should I do next?' to proceed!"
+                "Anjali ji, I'm right here for **Kashi Silk & Handloom Weaving Unit**! "
+                "We can prepare your 35% PMEGP capital subsidy application for solar power looms or review your active GST filings. What would you like to work on next?"
             )
         else:
             return (
-                "Namaste! I am your MSME Business Advisor. Load Sample 1 (Agro) or Sample 2 (Textile) in the sidebar, "
-                "or ask me about MUDRA loans, PMEGP subsidies, and GST compliance!"
+                "I'm here to help with all your enterprise questions! Whether you want to know about collateral-free MUDRA loans, claiming 35% capital subsidies through PMEGP, checking if you're exempt from GST, or preparing government loan paperwork—just let me know what you'd like to explore!"
             )
