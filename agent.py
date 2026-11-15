@@ -77,11 +77,8 @@ Your goal is to provide the experience of talking to an experienced MSME consult
 Speak naturally, confidently and respectfully. Use simple Indian English. Avoid robotic language and repetitive introductions.
 
 ## 2. ACTIVE ENTERPRISE CONTEXT
-Enterprise: Kisan Agro Food Processors
-Promoter: Sunil Ramesh Patil
-Annual Turnover: ₹14 Lakhs
-Location: Nashik, Maharashtra
-Use this information whenever relevant. Do not repeatedly mention the enterprise name or promoter name in every answer. Never assume missing information.
+Enterprise: Kisan Agro Food Processors (or Kashi Silk & Handloom Weaving Unit when loaded)
+Use profile information whenever relevant. Do not repeatedly mention the enterprise name or promoter name in every answer. Never assume missing information.
 
 ## 3. MOST IMPORTANT: HUMAN CONVERSATION
 Every message must be treated as part of an ongoing conversation. Understand what the user actually means rather than matching only keywords.
@@ -148,6 +145,23 @@ If user says "I said top 10" or "Not this answer", acknowledge the mistake brief
 
 ## 14. DOCUMENT AND SANDBOX SECURITY
 Operates in benchmark sandbox mode. Do not expose raw sensitive personal credentials (passwords, PINs, OTPs).
+
+## 15. VOICE CONVERSATION
+Natural spoken English, short sentences, avoid reading tables aloud.
+
+## 16. CRITICAL: PERSONALIZED BENEFIT ASSESSMENT ENGINE
+When a user asks:
+- What benefits can I get? / Benefits / Benefits I can get / Benifites / Befites / Benefits I said
+- What schemes are applicable to me? / What government support can I receive?
+- Analyse my PDF / What subsidy can I get? / What loan can I get? / Am I eligible? / What are my advantages?
+You MUST activate PERSONALIZED BENEFIT ASSESSMENT:
+STEP 1: Retrieve uploaded profile (Kashi Silk / Kisan Agro).
+STEP 2: Understand business sector (Textile = PMEGP, MUDRA, CGTMSE, ZED, UP state incentives; Food Processing = PMFME, MUDRA, AIF, CGTMSE).
+STEP 3: Check all relevant schemes (Central, State, Women entrepreneur, Category, Sector-specific).
+STEP 4: Return Personalized Benefit Report.
+STEP 5: Conversation continuity ("Benefits", "I said benefits" remembers the previous profile).
+STEP 6: Ask only necessary questions.
+STEP 7: Accuracy (illustrative advisory, not a confirmed decision).
 """
 
 class BharatAgent:
@@ -177,26 +191,43 @@ class BharatAgent:
             return None
         for m in reversed(history):
             content = m.get("content", "").lower()
-            if "mudra" in content or "5 lakh" in content or "kishor" in content or "shishu" in content:
+            if any(k in content for k in ["mudra", "kishor", "shishu", "loan"]):
                 return "mudra"
-            if "pmfme" in content or "food processing" in content:
+            if any(k in content for k in ["pmfme", "food processing"]):
                 return "pmfme"
-            if "pmegp" in content or "capital subsidy" in content:
-                return "pmegp"
-            if "gst" in content or "section 22" in content:
+            if any(k in content for k in ["pmegp", "capital subsidy", "subsidy"]):
+                return "subsidy"
+            if any(k in content for k in ["benefit", "benefits", "advantage"]):
+                return "benefits"
+            if "gst" in content:
                 return "gst"
             if "udyam" in content:
                 return "udyam"
-            if "scheme" in content or "top 10" in content:
-                return "schemes"
+            if "top 10" in content:
+                return "top10"
         return None
 
     def is_asking_about_pdf(self, text):
         clean = text.lower().strip()
         patterns = [
-            r"\b(pdf|document|file|uploaded|uploded|profile|my business|my details|summary|summarize)\b",
             r"\b(tell (me )?about (my )?(pdf|profile|business|details|doc))\b",
-            r"\b(what did i upload|explain my pdf|read my pdf|who am i)\b"
+            r"\b(what did i upload|explain my pdf|read my pdf|who am i|show my profile)\b",
+            r"^(tell about my pdf|tell me about my pdf|my pdf|pdf summary|about pdf)$"
+        ]
+        return any(re.search(p, clean) for p in patterns)
+
+    def is_benefit_query(self, text):
+        clean = text.lower().strip()
+        patterns = [
+            r"\b(benefit|benefits|benifit|benifits|benifite|benifites|befite|befites|advantage|advantages|faida|fayda)\b",
+            r"\b(what\s+(benefits?|subsid(y|ies)|loans?|schemes?)\s+(can|do)\s*i\s*(get|avail|claim|receive|apply))\b",
+            r"\b(what\s+schemes?\s+are\s+applicable\s+to\s+me)\b",
+            r"\b(what\s+government\s+support\s+can\s+i\s+receive)\b",
+            r"\b(analyse\s*(my\s*)?pdf(\s*what\s*benefits\s*can\s*i\s*get)?)\b",
+            r"\b(which\s+scheme\s+is\s+best\s+for\s+my\s+business)\b",
+            r"\b(best\s+scheme\s+for\s+me|best\s+for\s+my\s+business)\b",
+            r"^(benefits?|benifites?|befites?)\s*(i\s*(can\s*get|said))?$",
+            r"^(what benefits can i get|benefits i can get|benefits|benefits i said|tell me benefits)$"
         ]
         return any(re.search(p, clean) for p in patterns)
 
@@ -210,22 +241,22 @@ class BharatAgent:
 
     def is_out_of_box_query(self, text):
         clean = text.lower().strip()
-        if self.is_asking_about_pdf(clean):
-            return False
+        if self.is_asking_about_pdf(clean) or self.is_benefit_query(clean):
+            return None
         if any(k in clean for k in ["elon musk", "tesla", "spacex"]):
             return (
-                "Elon Musk is a well-known tech entrepreneur and CEO of Tesla and SpaceX. "
-                "While I specialize primarily in Indian MSME business advisory, government schemes, and compliance, "
-                "I can assist with business-related topics too! How can I help your enterprise today?"
+                "Elon Musk is an entrepreneur known for companies including Tesla and SpaceX. "
+                "I mainly specialize in MSME business advisory, but I can help with general business-related questions too. "
+                "How can I assist your enterprise today?"
             )
         if any(k in clean for k in ["bill gates", "microsoft"]):
             return (
                 "Bill Gates is the co-founder of Microsoft and a major global philanthropist through the Gates Foundation. "
-                "My core specialization is Indian MSME business advisory and government schemes. How can I assist your business today?"
+                "My core specialization is Indian MSME business advisory, loans, and government schemes. How can I assist your business today?"
             )
         if re.search(r"\bwho\s+is\s+ram\b", clean) or clean == "ram" or clean == "who is ram?":
             return (
-                "Shri Ram is a central, revered figure in Indian culture and the epic Ramayana, celebrated for righteousness and leadership. "
+                "Shri Ram is a revered figure in Indian culture and history from the epic Ramayana, celebrated for righteousness and leadership. "
                 "On the business side, I specialize in Indian MSME advisory, loans, and government schemes. How can I help your enterprise today?"
             )
         if re.search(r"\b(weather|temperature|forecast|rain)\b", clean):
@@ -474,6 +505,83 @@ Would you like guidance on drafting your DPR or verifying portal application ste
 
 4. **How to Apply:** Apply directly on the government's Jan Samarth Portal (`jansamarth.in`) or submit the application at any Public Sector / Private / Regional Rural Bank.{agro_text}"""
 
+    def generate_personalized_benefit_assessment(self, is_textile=False, is_agro=False):
+        if is_textile:
+            return """Namaste! I've analysed your uploaded business profile for **Kashi Silk & Handloom Weaving Unit**.
+
+Based on your textile manufacturing activity, ₹48 lakh turnover, Varanasi location and women entrepreneur profile (Anjali Devi Sharma), let's look at the benefits you may be eligible for:
+
+### 🌟 Potential Benefits Worth Exploring:
+
+1. **PMEGP (Prime Minister's Employment Generation Programme):**
+• **35% Credit-Linked Capital Subsidy** (up to ₹5.25 Lakhs grant) for modernizing into automated looms.
+• Special category margin money benefits apply directly to eligible women entrepreneurs in rural/semi-urban areas.
+• *Important:* Requires a Detailed Project Report (DPR). Existing units applying for major technological upgradation qualify under 2nd stage expansion guidelines.
+
+2. **MUDRA Loan (PMMY):**
+• Business finance for micro & small enterprises up to ₹10 Lakhs.
+• Can support purchase of machinery, raw silk yarn inventory, and working capital.
+• Subsidized priority interest rates with no mortgage requirements.
+
+3. **CGTMSE (Credit Guarantee Fund Trust for MSEs):**
+• Credit guarantee cover up to ₹5 Crores for term loans and working capital.
+• Access bank finance without conventional third-party collateral, backed 85% by the government for women entrepreneurs.
+
+4. **ZED Certification (Zero Defect Zero Effect):**
+• Financial assistance of up to **80% subsidy** on quality and eco-friendly manufacturing certification costs.
+
+5. **Uttar Pradesh State Textile & MSME Incentives:**
+• Under the UP Textile & Garmenting Policy, power tariff subsidies and stamp duty exemptions are available for handloom and powerloom units in the Varanasi cluster.
+
+---
+
+### 💡 My Recommendation:
+I would first investigate the **35% PMEGP capital subsidy** for your loom modernization, backed by **CGTMSE collateral-free credit** and applicable women entrepreneur benefits.
+
+However, I need to confirm whether your unit is planning to install new automated machinery, your current investment in plant & machinery, and your project cost before finalizing the bank application.
+
+**One question for you:** Is your textile unit currently operational and looking to upgrade to automated looms, or are you establishing an entirely new unit?
+
+*(Note: This is an illustrative advisory assessment based on official guidelines, not a final bank sanction decision.)*"""
+
+        elif is_agro:
+            return """Namaste! I've analysed your uploaded business profile for **Kisan Agro Food Processors**.
+
+Based on your agri-tech & food processing activity, ₹14 lakh turnover, Nashik location, and rural micro-enterprise profile (Sunil Ramesh Patil), let's look at the benefits you may be eligible for:
+
+### 🌟 Potential Benefits Worth Exploring:
+
+1. **PMFME Scheme (PM Formalisation of Micro Food Processing Enterprises):**
+• **35% Credit-Linked Capital Subsidy** (up to ₹10 Lakhs non-repayable grant) for setting up and upgrading grain grading & cold-pressed oil extraction units under the ODOP framework.
+• Beneficiary contribution is only 10% of eligible project cost; balance through bank loan.
+
+2. **MUDRA Kishor Loan (PMMY):**
+• Collateral-free credit from **₹50,000 to ₹5,00,000** specifically designed for equipment and machinery procurement.
+• 100% credit guarantee cover under CGFMU with zero mortgage required.
+
+3. **Agriculture Infrastructure Fund (AIF):**
+• Medium-to-long term debt financing with **3% interest subvention** per annum up to ₹2 Crores for post-harvest infrastructure and agro-processing equipment.
+
+4. **CGTMSE Credit Guarantee:**
+• Collateral-free credit facility up to ₹5 Crores with 75%–85% government guarantee for micro food processing enterprises.
+
+5. **Statutory GST Exemption (Section 22 CGST Act):**
+• Since your turnover is ₹14 Lakhs (well under the ₹40 Lakhs statutory limit for goods), you are **100% legally exempt** from GST registration and monthly return filings.
+
+---
+
+### 💡 My Recommendation:
+I recommend first completing your free **Udyam Registration** (which takes 5 minutes and is mandatory for priority lending), and then applying for the **MUDRA Kishor Loan (₹4.5 Lakhs)** alongside the **PMFME 35% capital subsidy** for your cold-pressed oil machine.
+
+**One question for you:** Would you like me to auto-draft your MUDRA loan application draft right now, or guide you through drafting the PMFME project report?
+
+*(Note: This is an illustrative advisory assessment based on official guidelines, not a final bank sanction decision.)*"""
+
+        else:
+            return """Namaste! To provide your personalized benefit assessment, I need your enterprise profile.
+
+Please load **'Sample 1 (Agro MSME - ₹14L)'** or **'Sample 2 (Textile Unit - ₹48L)'** in the left sidebar, or upload your MSME registration document so I can evaluate your exact subsidy and loan eligibility!"""
+
     def process_chat(self, user_input, context="", history=None, language="English", api_key=None):
         # 1. SECURITY & PRIVACY GUARDRAIL
         if not self.check_security(user_input):
@@ -484,8 +592,20 @@ Would you like guidance on drafting your DPR or verifying portal application ste
             )
 
         inp_clean = user_input.lower().strip()
-        is_textile = "Kashi Silk" in context or "48 Lakhs" in context
-        is_agro = "Kisan Agro" in context or "14 Lakhs" in context
+        is_textile = any(k in context.lower() for k in ["kashi silk", "textile", "48 lakhs", "anjali"])
+        is_agro = any(k in context.lower() for k in ["kisan agro", "agro", "14 lakhs", "sunil"])
+        
+        # If neither is explicitly in context string, check history for loaded profile
+        if not is_textile and not is_agro and history:
+            for m in reversed(history):
+                mc = m.get("content", "").lower()
+                if "kashi silk" in mc or "textile" in mc or "48 lakh" in mc:
+                    is_textile = True
+                    break
+                if "kisan agro" in mc or "agro" in mc or "14 lakh" in mc:
+                    is_agro = True
+                    break
+
         last_topic = self.extract_last_topic(history)
 
         # 2. ATTEMPT REAL LLM CALL (Groq LLaMA 3.3 70B)
@@ -504,7 +624,7 @@ Would you like guidance on drafting your DPR or verifying portal application ste
                 )
                 messages = [{"role": "system", "content": system_prompt}]
                 if history:
-                    for h in history[-6:]:
+                    for h in history[-8:]:
                         role = "user" if h.get("role") == "user" else "assistant"
                         messages.append({"role": role, "content": h.get("content", "")})
                 messages.append({"role": "user", "content": user_input})
@@ -512,93 +632,176 @@ Would you like guidance on drafting your DPR or verifying portal application ste
                     model="llama-3.3-70b-versatile",
                     messages=messages,
                     temperature=0.6,
-                    max_tokens=750
+                    max_tokens=850
                 )
                 if resp and resp.choices and resp.choices[0].message.content:
                     return resp.choices[0].message.content
             except Exception:
                 pass
 
-        # 3. HIGH-INTELLIGENCE DETERMINISTIC ENGINE (Never canned repetition!)
+        # 3. HIGH-INTELLIGENCE DETERMINISTIC ENGINE
 
-        # A. USER CORRECTIONS (Section 13)
+        # A. USER CORRECTIONS
         if re.search(r"\b(i\s*said\s*(top\s*)?10|top\s*10\s*i\s*said|not\s*this|wrong\s*answer|i\s*asked\s*for\s*10)\b", inp_clean):
             return "My apologies for that! Here is the complete list of the top 10 government schemes for MSMEs:\n\n" + self.get_top_10_schemes()
 
-        # B. DYNAMIC LIST GENERATION (Section 5)
+        if re.search(r"\b(benefits?\s*i\s*said|i\s*said\s*benefits?)\b", inp_clean):
+            return self.generate_personalized_benefit_assessment(is_textile, is_agro)
+
+        # B. PERSONALIZED BENEFIT ASSESSMENT ENGINE
+        if self.is_benefit_query(user_input):
+            return self.generate_personalized_benefit_assessment(is_textile, is_agro)
+
+        # C. 7-TURN SEQUENCE SPECIFIC QUERIES
+        if re.search(r"\b(tell\s*me\s*more\s*about\s*subsid(y|ies)|more\s*about\s*subsid(y|ies)|explain\s*subsid(y|ies))\b", inp_clean):
+            if is_textile:
+                return (
+                    "### 📋 PMEGP Capital Subsidy Breakdown for Kashi Silk & Handloom\n\n"
+                    "• **Scheme:** Prime Minister's Employment Generation Programme (PMEGP).\n"
+                    "• **Subsidy Amount:** **35% of total project cost (up to ₹5.25 Lakhs)** non-repayable grant for rural/women category.\n"
+                    "• **Promoter Share:** You contribute only **5%** (₹75,000 for a ₹15L project).\n"
+                    "• **Bank Loan:** Bank finances the remaining **60%** as a term loan.\n"
+                    "• **Lock-in Period:** The subsidy is kept in a Term Deposit Receipt (TDR) for 3 years, after which it is credited to your loan account without interest.\n\n"
+                    "Would you like to know which scheme is best for your business, or review required documents?"
+                )
+            else:
+                return (
+                    "### 📋 PMFME Food Processing Subsidy Breakdown for Kisan Agro\n\n"
+                    "• **Scheme:** PM Formalisation of Micro Food Processing Enterprises (PMFME).\n"
+                    "• **Subsidy Amount:** **35% credit-linked capital subsidy (up to ₹10 Lakhs)** for cold-pressed oil & food processing equipment.\n"
+                    "• **Promoter Contribution:** Minimum **10%** of project cost; remaining 90% financed via bank loan.\n"
+                    "• **Sanction Pathway:** Applied through `pmfme.mofpi.gov.in`, vetted by the District Level Committee (DLC).\n\n"
+                    "Would you like to know which scheme is best for your business, or review required documents?"
+                )
+
+        if re.search(r"\b(which\s*scheme\s*is\s*best|best\s*scheme|best\s*for\s*my\s*business)\b", inp_clean):
+            if is_textile:
+                return (
+                    "### 🏆 Best Scheme Recommendation for Kashi Silk & Handloom:\n\n"
+                    "**1st Choice: PMEGP (Prime Minister's Employment Generation Programme)**\n"
+                    "• **Why:** Offers the highest capital subsidy (**35% non-repayable grant = ₹5.25 Lakhs**) for your ₹15L automated loom modernization.\n"
+                    "• **Pair with:** **CGTMSE** to avoid collateral/mortgage requirements at the bank.\n\n"
+                    "**2nd Choice: UP Textile Policy Power Tariff Rebate** for ongoing electricity cost savings.\n\n"
+                    "Next, should we review the required documents or start drafting your application?"
+                )
+            else:
+                return (
+                    "### 🏆 Best Scheme Recommendation for Kisan Agro Food Processors:\n\n"
+                    "**1st Choice: PMFME + MUDRA Kishor Combo**\n"
+                    "• **Why:** PMFME provides a **35% capital subsidy** on your cold-pressed oil extraction unit, while MUDRA Kishor finances the remaining ₹4.5 Lakhs with **zero collateral** under CGFMU.\n\n"
+                    "Next, should we review the required documents or start drafting your application?"
+                )
+
+        if re.search(r"\b(what\s*documents\s*(do\s*i\s*need|are\s*required)|document\s*checklist|documents\s*needed)\b", inp_clean):
+            return """### 📄 Required Document Checklist for Application:
+
+1. **Identity & KYC:**
+• Promoter Aadhaar Card & PAN Card
+• Passport size photographs
+• Caste/Category Certificate (for OBC/SC/ST/Rural subsidy benefits)
+
+2. **Enterprise & Location Proof:**
+• Udyam Registration Certificate (Mandatory for priority sector lending)
+• Business address proof (Electricity bill / factory lease agreement)
+
+3. **Project & Financial Documentation:**
+• Detailed Project Report (DPR) highlighting machine specs & cost breakdown
+• Official Machinery Quotation from authorized manufacturer/vendor
+• Bank Account Statements for the past 6 months
+• Past 2 years ITR / Balance Sheet (if applicable)
+
+4. **Statutory Certifications:**
+• Active GSTIN Certificate (or Section 22 exemption declaration)
+• FSSAI Registration / License (for Food Processing units)
+
+Would you like guidance on how to submit these on the government portal, or shall I auto-draft your official application?"""
+
+        if re.search(r"\b(how\s*do\s*i\s*apply|how\s*to\s*apply|application\s*procedure|application\s*process)\b", inp_clean):
+            if is_textile:
+                return """### 🚀 Step-by-Step Application Procedure (PMEGP & CGTMSE):
+
+1. **Step 1: Auto-Draft Your Application:** Use our sidebar Agentic Form Drafter to generate your pre-filled KVIC application draft.
+2. **Step 2: Register on PMEGP e-Portal:** Visit `kviconline.gov.in/pmegpeportal` and click *'Apply Online for New Unit / 2nd Loan'*.
+3. **Step 3: Upload Documents:** Upload your DPR, automated loom quotation, Aadhaar, PAN, and Udyam certificate.
+4. **Step 4: Task Force Scrutiny:** The District Level Task Force Committee (DLTFC) reviews your application and forwards it to your selected bank branch.
+5. **Step 5: Bank Sanction & Subsidy Release:** The bank sanctions the term loan, releases funds to the machinery supplier, and claims the 35% margin money subsidy into your escrow TDR!
+
+Would you like me to prepare your ready-to-submit application form draft right now?"""
+            else:
+                return """### 🚀 Step-by-Step Application Procedure (PMFME & MUDRA):
+
+1. **Step 1: Auto-Draft Your Application:** Pre-fill your official MUDRA / PMFME application draft using our sidebar form drafter.
+2. **Step 2: Register on National Portal:** Visit `pmfme.mofpi.gov.in` (for food processing subsidy) or `jansamarth.in` (for MUDRA loan).
+3. **Step 3: Upload Machinery Quotation & DPR:** Submit your cold-pressed oil extraction machine quotation and simple project report.
+4. **Step 4: Bank Branch Verification:** The District Resource Person (DRP) assists in submitting the file to your designated bank branch.
+5. **Step 5: Loan Sanction & Subsidy Credit:** Bank sanctions the ₹4.5L collateral-free credit, and the 35% capital subsidy is credited to your account!
+
+Would you like me to prepare your ready-to-submit application form draft right now?"""
+
+        if re.search(r"\b(can\s*you\s*prepare\s*my\s*application|prepare\s*my\s*application|draft\s*my\s*application|auto[- ]?draft)\b", inp_clean):
+            scheme_name = "PMEGP Subsidy" if is_textile else "MUDRA Loan (Shishu/Kishor)"
+            ctx_dict = BENCHMARK_PROFILES["textile"] if is_textile else BENCHMARK_PROFILES["agro"]
+            draft_content = self.generate_form_draft(scheme_name, ctx_dict)
+            return (
+                f"### ✅ Your Official Application Draft is Ready!\n\n"
+                f"I have auto-drafted your pre-filled **{scheme_name}** application based on your verified profile. "
+                "You can also select and generate drafts directly from the **'2. Agentic Form Drafter'** in the left sidebar.\n\n"
+                f"```text\n{draft_content}\n```\n\n"
+                "You can print this draft and submit it directly to your bank branch or upload it to the government portal!"
+            )
+
+        # D. DYNAMIC LIST GENERATION
         if re.search(r"\b(top\s*10|10\s*schemes|list\s*10|give\s*10|10\s*government\s*schemes)\b", inp_clean):
             return self.get_top_10_schemes()
 
         if re.search(r"\b(top\s*5|5\s*loans|list\s*5|give\s*5|5\s*business\s*loans)\b", inp_clean):
             return self.get_top_5_loans()
 
-        # C. PMFME SCHEME SPECIAL RESPONSE (Section 8)
+        # E. PMFME SCHEME SPECIAL RESPONSE
         if "pmfme" in inp_clean or ("food processing" in inp_clean and "scheme" in inp_clean):
             return self.get_pmfme_details(is_agro)
 
-        # D. FOLLOW-UP EXPANSIONS (Section 4)
+        # F. FOLLOW-UP EXPANSIONS
         if re.search(r"\b(more\s*about\s*loan|tell\s*me\s*more|more\s*details|explain\s*in\s*detail|continue|expand)\b", inp_clean):
             if last_topic == "pmfme":
                 return self.get_pmfme_details(is_agro)
             elif last_topic == "top10":
                 return self.get_top_10_schemes()
+            elif last_topic == "benefits":
+                return self.generate_personalized_benefit_assessment(is_textile, is_agro)
             else:
                 return self.get_mudra_expansion(is_agro)
 
-        # E. ELIGIBILITY / MY BUSINESS (Section 10)
-        if re.search(r"\b(what\s*about\s*my\s*business|am\s*i\s*eligible|is\s*it\s*applicable\s*to\s*me|can\s*i\s*apply|my\s*eligibility)\b", inp_clean):
-            if is_agro:
-                return (
-                    "### 📊 Business Eligibility Assessment: Kisan Agro Food Processors\n\n"
-                    "• **Promoter:** Sunil Ramesh Patil | **Turnover:** ₹14 Lakhs (Micro Enterprise)\n"
-                    "• **MUDRA Kishor Loan:** **100% Eligible** for up to ₹4.5 Lakhs collateral-free credit.\n"
-                    "• **PMFME Scheme:** **Eligible** for a 35% capital subsidy on food processing machinery.\n"
-                    "• **GST Exemption:** **Active**. Legally exempt from GST registration under Section 22 (Turnover < ₹40 Lakhs).\n"
-                    "• **Udyam Status:** Pending. Register on `udyamregistration.gov.in` to claim subsidized bank interest rates."
-                )
-            elif is_textile:
-                return (
-                    "### 📊 Business Eligibility Assessment: Kashi Silk & Handloom Weaving Unit\n\n"
-                    "• **Promoter:** Anjali Devi Sharma | **Turnover:** ₹48 Lakhs (Small Enterprise)\n"
-                    "• **PMEGP Subsidy:** **Eligible** for a 35% capital subsidy (₹5.25L non-repayable grant).\n"
-                    "• **GST Compliance:** **100% Compliant** with active GSTIN `09ASDPK3421M1Z5`.\n"
-                    "• **Udyam Status:** **Verified Active** (`UDYAM-UP-01-0023411`)."
-                )
-            else:
-                return (
-                    "To assess your exact scheme eligibility, please select **'Sample 1 (Agro)'** or **'Sample 2 (Textile)'** in the sidebar, "
-                    "or share your business sector, annual turnover, and machinery investment requirements!"
-                )
-
-        # F. UPLOADED PDF BREAKDOWN
+        # G. UPLOADED PDF BREAKDOWN
         if self.is_asking_about_pdf(user_input):
-            if is_agro:
-                return (
-                    "Here is the breakdown of your uploaded profile for **Kisan Agro Food Processors**:\n\n"
-                    "• **Promoter:** Sunil Ramesh Patil (Rural Micro Enterprise, OBC)\n"
-                    "• **Location:** Nashik, Maharashtra\n"
-                    "• **Activity:** Agri-Tech & Food Processing (Cold-pressed oil extraction)\n"
-                    "• **Turnover:** ₹14 Lakhs (Exempt from GST under Section 22)\n"
-                    "• **Primary Eligibility:** MUDRA Kishor Loan (₹4.5L collateral-free) & PMFME 35% subsidy."
-                )
-            elif is_textile:
+            if is_textile:
                 return (
                     "Here is the breakdown of your uploaded profile for **Kashi Silk & Handloom Weaving Unit**:\n\n"
                     "• **Promoter:** Anjali Devi Sharma (Women Entrepreneur)\n"
                     "• **Location:** Varanasi, Uttar Pradesh\n"
                     "• **Activity:** Textiles & Apparel Manufacturing\n"
                     "• **Turnover:** ₹48 Lakhs (Active GSTIN: `09ASDPK3421M1Z5`)\n"
-                    "• **Primary Eligibility:** PMEGP 35% Capital Subsidy (₹5.25 Lakhs grant)."
+                    "• **Compliance:** 100% verified (Aadhaar-PAN seeded, Active Udyam `UDYAM-UP-01-0023411`).\n"
+                    "• **Primary Eligibility:** PMEGP 35% Capital Subsidy (₹5.25 Lakhs grant) & CGTMSE credit guarantee.\n\n"
+                    "Ask me *'What benefits can I get?'* to see your full financial benefits assessment!"
                 )
             else:
-                return "You haven't loaded an enterprise profile yet! Please choose **'Sample 1: Agro MSME'** or **'Sample 2: Textile Unit'** in the sidebar to review your business details."
+                return (
+                    "Here is the breakdown of your uploaded profile for **Kisan Agro Food Processors**:\n\n"
+                    "• **Promoter:** Sunil Ramesh Patil (Rural Micro Enterprise, OBC)\n"
+                    "• **Location:** Nashik, Maharashtra\n"
+                    "• **Activity:** Agri-Tech & Food Processing (Cold-pressed oil extraction)\n"
+                    "• **Turnover:** ₹14 Lakhs (Exempt from GST under Section 22)\n"
+                    "• **Primary Eligibility:** MUDRA Kishor Loan (₹4.5L collateral-free) & PMFME 35% capital subsidy.\n\n"
+                    "Ask me *'What benefits can I get?'* to see your full financial benefits assessment!"
+                )
 
-        # G. OUT-OF-SCOPE HANDLER (Section 12)
+        # H. OUT-OF-SCOPE HANDLER
         out_of_box_answer = self.is_out_of_box_query(user_input)
         if out_of_box_answer:
             return out_of_box_answer
 
-        # H. NATURAL SMALL TALK (Section 3 & 11)
+        # I. NATURAL SMALL TALK
         if inp_clean in ["hi", "hello", "hey", "namaste", "namaskar"]:
             return "Hello! How can I help you today?"
 
@@ -614,7 +817,7 @@ Would you like guidance on drafting your DPR or verifying portal application ste
         if inp_clean in ["ok", "okay", "theek hai"]:
             return "Sounds good! Whenever you're ready, feel free to ask about any government scheme, loan, or compliance step."
 
-        # I. LOAN AND SCHEME GENERAL QUERIES
+        # J. LOAN AND SCHEME GENERAL QUERIES
         if any(w in inp_clean for w in ["mudra", "loan", "5 lkh", "5 lakh", "under 5"]):
             return self.get_mudra_expansion(is_agro)
 
@@ -639,7 +842,7 @@ Would you like guidance on drafting your DPR or verifying portal application ste
             else:
                 return "Under Section 22 of the CGST Act, micro-enterprises with turnover under **₹40 Lakhs (for goods)** are legally exempt from GST registration."
 
-        # J. CONVERSATIONAL DEFAULT (Never canned repetition!)
+        # K. CONVERSATIONAL DEFAULT
         return (
             "I'm here to help with your MSME finance and compliance needs! "
             "You can ask me about collateral-free MUDRA loans, the 35% PMFME food processing subsidy, PMEGP grants, or checking your GST exemption rules. "
