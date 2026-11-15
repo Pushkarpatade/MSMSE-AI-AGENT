@@ -98,8 +98,17 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+# Read secret if available in Streamlit Community Cloud
+api_key = None
+try:
+    if hasattr(st, "secrets") and "GROQ_API_KEY" in st.secrets:
+        api_key = str(st.secrets["GROQ_API_KEY"]).strip()
+        os.environ["GROQ_API_KEY"] = api_key
+except Exception:
+    pass
+
 # Instantiate Agent fresh (avoids stale cache bugs)
-agent = BharatAgent()
+agent = BharatAgent(api_key=api_key)
 
 # Hero Header
 st.markdown("""
@@ -277,18 +286,13 @@ with tab_chat:
                     "Verification_Status": st.session_state.get('verification_report', 'Not verified yet')
                 }
                 
-                # Proactive vector search mockup for schemes
-                trigger_words = ["lkh", "lakh", "loan", "scheme", "subsidy", "compare"]
-                if any(w in effective_input.lower() for w in trigger_words) and not agent.is_out_of_box_query(effective_input):
-                    st.info("🔍 Searching Government Schemes Vector Database...")
-                    st.success(
-                        "📊 **Matched Live Government Schemes:**\n"
-                        "1. **MUDRA Kishor Scheme:** Loans from ₹50,000 to ₹5 Lakhs (100% Collateral-Free).\n"
-                        "2. **PMEGP 35% Capital Subsidy:** Up to ₹5.25 Lakh grant on equipment modernization.\n"
-                        "3. **PMFME Food Processing Grant:** 35% credit-linked capital subsidy for agro processing."
-                    )
-                
-                response = agent.process_chat(effective_input, str(context), history=st.session_state.messages, language=selected_language)
+                response = agent.process_chat(
+                    effective_input, 
+                    str(context), 
+                    history=st.session_state.messages, 
+                    language=selected_language,
+                    api_key=api_key
+                )
                 st.markdown(response)
                 
                 audio_bytes = None
