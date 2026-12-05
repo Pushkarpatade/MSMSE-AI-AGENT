@@ -736,8 +736,10 @@ Please load **'Sample 1 (Agro MSME - â‚¹14L)'** or **'Sample 2 (Textile Unit - â
         if api_key and api_key != "your_groq_api_key_here":
             try:
                 groq_client = Groq(api_key=api_key)
-            except Exception:
-                pass
+            except Exception as exc:
+                err_str = str(exc).lower()
+                if "401" in err_str or "expired_api_key" in err_str or "invalid_api_key" in err_str:
+                    self.groq_client = None
 
         if groq_client:
             try:
@@ -761,8 +763,10 @@ Please load **'Sample 1 (Agro MSME - â‚¹14L)'** or **'Sample 2 (Textile Unit - â
                 )
                 if resp and resp.choices and resp.choices[0].message.content:
                     return resp.choices[0].message.content
-            except Exception:
-                pass
+            except Exception as exc:
+                err_str = str(exc).lower()
+                if "401" in err_str or "expired_api_key" in err_str or "invalid_api_key" in err_str:
+                    self.groq_client = None
 
         # 3. HIGH-INTELLIGENCE DETERMINISTIC ENGINE
 
