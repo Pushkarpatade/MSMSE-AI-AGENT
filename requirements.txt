@@ -1,7 +1,14 @@
 streamlit
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
 groq
 google-generativeai
 qdrant-client
 python-dotenv
 PyPDF2
 gTTS
+cryptography
+PyJWT
+pytest
