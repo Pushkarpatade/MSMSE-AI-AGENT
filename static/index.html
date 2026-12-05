@@ -617,6 +617,33 @@
       .os-rail { width: 62px; }
       .rail-btn { width: 52px; font-size: 9.5px; }
     }
+
+    @media (max-width: 768px) {
+      .top-nav { padding: 16px 18px; }
+      .editorial-word { font-size: clamp(24px, 6.4vw, 56px); letter-spacing: 0.08em; }
+      .crystal-ring { width: clamp(64px, 14vw, 120px); height: clamp(86px, 19vw, 155px); margin: 0 8px; }
+      .hero-theme-line { font-size: 16px; }
+      .hero-subline { font-size: 9px; letter-spacing: 0.2em; }
+      .bottom-dock { gap: 12px; padding-bottom: 24px; flex-wrap: wrap; }
+      .orb-btn { width: 44px; height: 44px; }
+      .explore-circle { width: 78px; height: 78px; font-size: 10px; }
+
+      .ws-wrapper { padding: 0 10px 28px; }
+      .obs-navbar { padding: 12px 4px; margin-bottom: 16px; }
+      .os-window { flex-direction: column; min-height: auto; border-radius: 16px; }
+      .os-rail {
+        width: 100%; flex-direction: row; justify-content: flex-start; overflow-x: auto;
+        padding: 8px 10px; gap: 6px; border-right: none; border-bottom: 1px solid var(--border-hairline);
+      }
+      .rail-logo-circle { display: none; }
+      .rail-btn { width: auto; min-width: 58px; padding: 7px 10px; flex-direction: row; gap: 5px; font-size: 11px; }
+      .os-body { padding: 12px; }
+      .advisor-header { flex-wrap: wrap; gap: 8px; }
+      .chat-stream { max-height: 52vh; }
+      .chat-bubble-wrap { max-width: 92%; }
+      .tile-grid { grid-template-columns: repeat(2, 1fr); }
+      .trust-logos { gap: 16px; font-size: 11.5px; }
+    }
   </style>
 </head>
 <body>
@@ -1273,6 +1300,7 @@
       row.appendChild(wrap);
       box.appendChild(row);
       box.scrollTop = box.scrollHeight;
+      return div;
     }
 
     function showTypingIndicator() {
@@ -1363,9 +1391,32 @@
           })
         });
         hideTypingIndicator();
-        appendChatBubble('assistant', res.reply, res.audio_b64);
+        const msgEl = appendChatBubble('assistant', res.reply, null);
         chatHistory.push({ role: 'assistant', content: res.reply });
         updateSuggestionChips(res.reply);
+
+        // Fetch voice audio asynchronously in background so text appears with near-zero latency
+        if (document.getElementById('voice-toggle').checked) {
+          apiFetch('/api/voice', {
+            method: 'POST',
+            body: JSON.stringify({
+              text: res.reply,
+              language: document.getElementById('lang-select').value
+            })
+          }).then(vRes => {
+            if (vRes.audio_b64 && msgEl) {
+              const audio = document.createElement('audio');
+              audio.controls = true;
+              audio.style.display = 'block';
+              audio.style.marginTop = '8px';
+              audio.style.height = '32px';
+              audio.src = `data:audio/mp3;base64,${vRes.audio_b64}`;
+              msgEl.appendChild(audio);
+              const box = document.getElementById('chat-box');
+              box.scrollTop = box.scrollHeight;
+            }
+          }).catch(() => {});
+        }
       } catch (e) {
         hideTypingIndicator();
         appendChatBubble('assistant', `🔒 Error: ${e.message}`);
