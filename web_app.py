@@ -51,7 +51,8 @@ app.mount("/assets", StaticFiles(directory=ASSETS_DIR), name="assets")
 
 sec_runtime = SecurityRuntime()
 sec_runtime.seed_demo_environment()
-agent = BharatAgent(api_key=os.getenv("GROQ_API_KEY"))
+_raw_groq = os.getenv("GROQ_API_KEY", "").strip()
+agent = BharatAgent(api_key=None if _raw_groq.lower() in ("", "none", "your_groq_api_key_here") else _raw_groq)
 
 DEMO_PERSONAS = {
     "agro_owner": ("sunil.patil@kisanagro.in", "SunilAgro#2026!", "agro"),
@@ -274,27 +275,35 @@ def api_tenant_state(
     }
 
 
+class VoiceRequest(BaseModel):
+    text: str
+    language: str = "English (Indian Business)"
+
+
 @app.post("/api/chat")
 def api_chat(req: ChatRequest, actor: Dict = Depends(_get_current_actor)) -> Dict[str, Any]:
     prof = BENCHMARK_PROFILES.get(req.profile_key, BENCHMARK_PROFILES["agro"])
     verification = agent.verify_government_documents(prof)
     ctx_str = str({"Profile": prof, "Verification_Status": verification})
+    _key = os.getenv("GROQ_API_KEY", "").strip()
     reply = agent.process_chat(
         req.message,
         ctx_str,
         history=req.history,
         language=req.language,
-        api_key=os.getenv("GROQ_API_KEY"),
+        api_key=None if _key.lower() in ("", "none", "your_groq_api_key_here") else _key,
         actor=actor,
         target_tenant_id=req.tenant_id,
         runtime=sec_runtime,
     )
-    audio_b64 = None
-    if req.voice_enabled:
-        audio_bytes = agent.generate_voice_audio(reply, language=req.language)
-        if audio_bytes:
-            audio_b64 = base64.b64encode(audio_bytes).decode("ascii")
-    return {"reply": reply, "audio_b64": audio_b64}
+    return {"reply": reply}
+
+
+@app.post("/api/voice")
+def api_voice(req: VoiceRequest, actor: Dict = Depends(_get_current_actor)) -> Dict[str, Any]:
+    audio_bytes = agent.generate_voice_audio(req.text, language=req.language)
+    audio_b64 = base64.b64encode(audio_bytes).decode("ascii") if audio_bytes else None
+    return {"audio_b64": audio_b64}
 
 
 @app.post("/api/upload-pdf")
