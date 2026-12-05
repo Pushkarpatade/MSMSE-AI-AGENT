@@ -4,3 +4,5 @@ __pycache__/
 .DS_Store
 *.db
 *.mp3
+.local_kms_key
+.pytest_cache/
