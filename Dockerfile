@@ -1,4 +1,4 @@
-FROM python:3.9-slim
+FROM python:3.11-slim
 
 WORKDIR /app
 
@@ -9,8 +9,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy all source files
 COPY . .
 
-# Expose Streamlit default port
-EXPOSE 8501
+# Render dynamically assigns $PORT
+EXPOSE 8000
 
-# Run the app
-CMD ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+CMD sh -c "uvicorn web_app:app --host 0.0.0.0 --port ${PORT:-8000}"
