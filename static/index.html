@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bharat AgentOS — Autonomous MSME & Zero-Trust Compliance Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #0b0c10;
+      --bg-card: #16171d;
+      --bg-card-inner: #1d1e26;
+      --border-hairline: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #f8fafc;
+      --text-secondary: #9ca3af;
+      --text-dim: #6b7280;
+      --accent-amber: #e07a3f;
+      --accent-emerald: #34d399;
+      --accent-ice: #bae6fd;
+      --accent-red: #f87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; min-height: 100%;
+      background: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ================= 1. BRAND HERO HOME PAGE (GLACIUS-INSPIRED) ================= */
+    #hero-page {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      min-height: 680px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #1b2a3d url('/assets/hero_bg.jpg') center center / cover no-repeat;
+    }
+
+    #hero-page::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.06) 0%, rgba(12, 24, 40, 0.36) 55%, rgba(7, 14, 24, 0.72) 100%),
+        linear-gradient(180deg, rgba(8, 17, 30, 0.55) 0%, rgba(8, 17, 30, 0.08) 38%, rgba(8, 17, 30, 0.15) 70%, rgba(8, 17, 30, 0.65) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .top-nav {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 48px;
+    }
+
+    .brand-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 13px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase;
+      color: #ffffff; cursor: pointer;
+    }
+    .nav-links { display: flex; align-items: center; gap: 38px; }
+    .nav-links a {
+      font-size: 11px; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.82); text-decoration: none; cursor: pointer; transition: 0.2s;
+    }
+    .nav-links a:hover { color: #ffffff; text-shadow: 0 0 14px rgba(255, 255, 255, 0.65); }
+    .nav-actions { display: flex; align-items: center; gap: 22px; }
+
+    .btn-link {
+      background: none; border: none; color: rgba(255, 255, 255, 0.88);
+      font-size: 11px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; cursor: pointer;
+    }
+    .btn-link:hover { color: #ffffff; }
+
+    .btn-pill-glass {
+      padding: 10px 22px; border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.42);
+      backdrop-filter: blur(14px); color: #ffffff; font-size: 11px; font-weight: 600;
+      letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; transition: 0.25s;
+    }
+    .btn-pill-glass:hover { background: rgba(255, 255, 255, 0.28); transform: translateY(-1px); }
+
+    .hero-center {
+      position: relative; z-index: 5; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; margin-top: -28px; user-select: none; pointer-events: none;
+    }
+    .arched-tagline { width: 520px; max-width: 90vw; height: 76px; overflow: visible; margin-bottom: -14px; }
+    .arched-tagline text {
+      fill: rgba(255, 255, 255, 0.82); font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 15px; letter-spacing: 0.55em; text-transform: uppercase;
+    }
+    .editorial-stage { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; padding: 0 24px; }
+    .editorial-word {
+      font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400;
+      font-size: clamp(40px, 7.2vw, 114px); line-height: 0.92; letter-spacing: 0.14em; text-transform: uppercase;
+      color: transparent;
+      background: linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(226,232,240,0.58) 62%, rgba(255,255,255,0.28) 100%);
+      -webkit-background-clip: text; background-clip: text;
+      white-space: nowrap;
+    }
+    .crystal-ring {
+      position: relative; width: clamp(105px, 13.8vw, 215px); height: clamp(142px, 18.4vw, 285px);
+      border-radius: 50%; margin: 0 1.4vw; flex-shrink: 0;
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.24), rgba(255,255,255,0.03) 58%, rgba(186,230,253,0.16) 100%);
+      border: 2px solid rgba(255, 255, 255, 0.62);
+      box-shadow: inset 0 0 32px rgba(255,255,255,0.35), 0 20px 60px rgba(0,0,0,0.35);
+      backdrop-filter: blur(2.5px); animation: subtleFloat 7s ease-in-out infinite;
+    }
+    .crystal-ring::after { content: ""; position: absolute; inset: 10px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    @keyframes subtleFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    .hero-theme-line {
+      margin-top: 18px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(17px, 2vw, 25px);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.94);
+      text-align: center;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.65);
+      padding: 0 20px;
+    }
+    .hero-subline { margin-top: 8px; font-size: 10.5px; letter-spacing: 0.34em; text-transform: uppercase; color: rgba(255,255,255,0.7); text-align: center; }
+
+    .bottom-dock {
+      position: relative; z-index: 10; display: flex; align-items: center; justify-content: center;
+      gap: 28px; padding: 0 24px 36px;
+    }
+    .orb-btn {
+      position: relative; width: 54px; height: 54px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(16px); color: #ffffff; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: 0.25s; box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    .orb-btn span.orb-icon { font-size: 19px; }
+    .orb-btn span.orb-tip {
+      position: absolute; bottom: 64px; white-space: nowrap; padding: 5px 11px; border-radius: 9999px;
+      background: rgba(9, 19, 31, 0.88); border: 1px solid rgba(255,255,255,0.22);
+      font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0; transition: 0.2s; pointer-events: none;
+    }
+    .orb-btn:hover { transform: translateY(-4px) scale(1.08); background: rgba(255,255,255,0.3); }
+    .orb-btn:hover span.orb-tip { opacity: 1; }
+    .explore-circle {
+      width: 102px; height: 102px; border-radius: 50%; background: #ffffff; border: none; color: #0b1623;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; cursor: pointer;
+      box-shadow: 0 14px 38px rgba(0,0,0,0.42), 0 0 0 8px rgba(255,255,255,0.14); transition: 0.3s;
+    }
+    .explore-circle:hover { transform: scale(1.07); box-shadow: 0 18px 46px rgba(0,0,0,0.55), 0 0 0 12px rgba(255,255,255,0.24); }
+
+    /* ================= 2. IMAGE-1 INSPIRED DARK OBSIDIAN SAAS WORKSPACE ================= */
+    #workspace-page {
+      display: none;
+      position: relative;
+      min-height: 100vh;
+      background: var(--bg-obsidian);
+      overflow-x: hidden;
+    }
+
+    /* Monochrome textured dark basalt flanks fading cleanly into obsidian center (matching Image 1) */
+    #workspace-page::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: url('/assets/hero_bg.jpg') center top / cover no-repeat;
+      filter: grayscale(100%) contrast(135%) brightness(0.26);
+      opacity: 0.72;
+      pointer-events: none;
+      z-index: 0;
+    }
+    #workspace-page::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 68% 65% at 50% 42%, rgba(22, 23, 29, 0.94) 0%, rgba(11, 12, 16, 0.78) 65%, rgba(8, 9, 12, 0.96) 100%),
+        linear-gradient(180deg, rgba(11, 12, 16, 0.75) 0%, rgba(11, 12, 16, 0.35) 40%, rgba(11, 12, 16, 0.95) 92%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ws-wrapper {
+      position: relative;
+      z-index: 2;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0 24px 44px;
+    }
+
+    /* Sleek Image-1 Top Navigation Bar */
+    .obs-navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      margin-bottom: 26px;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .obs-brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 600; font-size: 15px; color: #ffffff; cursor: pointer;
+    }
+    .obs-brand-badge {
+      width: 28px; height: 28px; border-radius: 8px; background: #ffffff; color: #0b0c10;
+      display: grid; place-items: center; font-weight: 800; font-size: 13px;
+    }
+    .obs-nav-center {
+      display: flex; align-items: center; gap: 26px; font-size: 13px; color: var(--text-secondary);
+    }
+    .obs-nav-center a { cursor: pointer; transition: 0.18s; text-decoration: none; color: inherit; }
+    .obs-nav-center a:hover, .obs-nav-center a.active { color: #ffffff; }
+
+    .obs-nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .pill-select {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-hairline);
+      border-radius: 9999px;
+      color: #e5e7eb;
+      padding: 7px 14px;
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+    .pill-select option { background: #16171d; color: #f8fafc; }
+
+    .btn-ghost-pill {
+      padding: 7px 15px; border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-hairline);
+      color: #e5e7eb; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s;
+    }
+    .btn-ghost-pill:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+
+    .btn-white-pill {
+      padding: 8px 18px; border-radius: 9999px;
+      background: #ffffff; border: none; color: #0b0c10;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; transition: 0.2s;
+      box-shadow: 0 4px 18px rgba(255, 255, 255, 0.14);
+    }
+    .btn-white-pill:hover { transform: translateY(-1px); background: #f1f5f9; }
+
+    /* Centered Editorial Headline Block matching Image 1 */
+    .obs-hero-copy {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 28px;
+    }
+    .obs-tag-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 13px; border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-hairline);
+      font-size: 11.5px; color: #d1d5db; margin-bottom: 14px;
+    }
+    .obs-tag-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-amber); box-shadow: 0 0 8px var(--accent-amber); }
+
+    .obs-hero-copy h1 {
+      font-size: clamp(28px, 4.2vw, 44px);
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+    .obs-hero-copy p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+    .obs-cta-pair { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+    /* FLOATING OBSIDIAN GLASS OS APP WINDOW (IMAGE 1 CENTERPIECE) */
+    .os-window {
+      display: flex;
+      background: rgba(18, 19, 24, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      box-shadow:
+        0 30px 90px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(22px);
+      overflow: hidden;
+      min-height: 570px;
+    }
+
+    /* Left Vertical Icon Rail inside the OS Window */
+    .os-rail {
+      width: 82px;
+      flex-shrink: 0;
+      background: rgba(13, 14, 18, 0.95);
+      border-right: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 8px;
+      gap: 10px;
+    }
+
+    .rail-logo-circle {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: #ffffff; color: #0b0c10;
+      display: grid; place-items: center; font-size: 18px; font-weight: 700;
+      margin-bottom: 12px;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.25);
+    }
+
+    .rail-btn {
+      width: 66px;
+      padding: 9px 4px;
+      border-radius: 12px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-dim);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .rail-btn span.r-icon { font-size: 16px; }
+    .rail-btn:hover { background: rgba(255, 255, 255, 0.05); color: #e5e7eb; }
+    .rail-btn.active {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    /* Main Workspace Inside the OS Window */
+    .os-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Window Top Spotlight Bar */
+    .os-win-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-hairline);
+      flex-wrap: wrap;
+    }
+
+    .spotlight-bar {
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 7px 12px;
+    }
+    .spotlight-bar input {
+      flex: 1; background: transparent; border: none; color: #ffffff; font-size: 13px; outline: none;
+    }
+    .spotlight-bar input::placeholder { color: var(--text-dim); }
+    .kbd-badge {
+      padding: 2px 7px; border-radius: 6px; background: rgba(255,255,255,0.07);
+      border: 1px solid var(--border-hairline); font-size: 10.5px; color: var(--text-secondary);
+    }
+
+    .os-user-pill {
+      display: flex; align-items: center; gap: 9px;
+      padding: 5px 12px 5px 6px; border-radius: 9999px;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border-hairline);
+      font-size: 12px; cursor: pointer; transition: 0.2s;
+    }
+    .os-user-pill:hover { background: rgba(255,255,255,0.1); }
+    .avatar-dot {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: linear-gradient(135deg, #e07a3f, #f4d35e); color: #0b0c10;
+      display: grid; place-items: center; font-weight: 700; font-size: 11px;
+    }
+
+    /* Window Body & Split Cards (Matching Image 1) */
+    .os-body { padding: 20px; flex: 1; }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.75fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .dark-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .advisor-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 12px; margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .advisor-identity { display: flex; align-items: center; gap: 10px; }
+    .advisor-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, #e07a3f, #f4d35e); color: #0b0c10;
+      display: grid; place-items: center; font-weight: 700; font-size: 13px;
+      box-shadow: 0 0 14px rgba(224, 122, 63, 0.35);
+    }
+    .online-dot {
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+      background: #34d399; box-shadow: 0 0 8px #34d399; margin-right: 4px;
+    }
+
+    .chat-stream {
+      flex: 1;
+      min-height: 260px;
+      max-height: 330px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-right: 6px;
+      margin-bottom: 12px;
+    }
+
+    .chat-row {
+      display: flex; align-items: flex-end; gap: 9px; width: 100%;
+    }
+    .chat-row.user { flex-direction: row-reverse; }
+
+    .chat-mini-avatar {
+      width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 10.5px; font-weight: 700;
+    }
+    .chat-mini-avatar.assistant { background: rgba(224, 122, 63, 0.22); color: #f4a261; border: 1px solid rgba(224, 122, 63, 0.45); }
+    .chat-mini-avatar.user { background: rgba(255, 255, 255, 0.14); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.25); }
+
+    .chat-bubble-wrap { max-width: 84%; display: flex; flex-direction: column; gap: 4px; }
+    .chat-row.user .chat-bubble-wrap { align-items: flex-end; }
+    .chat-meta { font-size: 10.5px; color: var(--text-dim); padding: 0 4px; }
+
+    .msg {
+      padding: 11px 15px;
+      border-radius: 16px;
+      font-size: 13px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .msg.user {
+      background: linear-gradient(135deg, #2b2d38, #1f212a);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.assistant {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--border-hairline);
+      color: #e5e7eb;
+      border-bottom-left-radius: 4px;
+    }
+
+    .typing-row {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px;
+      border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-hairline);
+      font-size: 12px; color: var(--text-secondary); align-self: flex-start;
+    }
+    .typing-dots span {
+      display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #f4a261;
+      margin: 0 1px; animation: blinkDot 1.3s infinite both;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blinkDot { 0%, 80%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
+
+    .reply-chips {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
+    }
+    .chip-btn {
+      padding: 5px 11px; border-radius: 9999px; background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border-hairline); color: #d1d5db; font-size: 11px;
+      cursor: pointer; transition: 0.18s;
+    }
+    .chip-btn:hover { background: rgba(255,255,255,0.12); color: #ffffff; border-color: rgba(255,255,255,0.28); }
+
+    .chat-composer {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--bg-card-inner); border: 1px solid var(--border-strong);
+      border-radius: 14px; padding: 6px 8px 6px 14px; margin-bottom: 10px;
+    }
+    .chat-composer input {
+      flex: 1; background: transparent; border: none; color: #ffffff; font-size: 13px; outline: none;
+    }
+    .chat-composer input::placeholder { color: var(--text-dim); }
+    .mic-btn {
+      width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border-hairline);
+      background: rgba(255,255,255,0.06); color: #ffffff; cursor: pointer; display: grid; place-items: center;
+      font-size: 14px; transition: 0.2s;
+    }
+    .mic-btn.listening { background: rgba(248, 113, 113, 0.25); border-color: #f87171; animation: blinkDot 1s infinite; }
+
+    .amber-source-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 8px;
+      background: rgba(224, 122, 63, 0.1);
+      border: 1px solid rgba(224, 122, 63, 0.35);
+      color: #f4a261; font-size: 11px; font-weight: 500;
+    }
+
+    .context-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 12px; border-radius: 12px;
+      background: rgba(255,255,255,0.025); border: 1px solid var(--border-hairline);
+      flex-wrap: wrap;
+    }
+
+    /* Right Side Tile Grid (Image 1 "Work with any platform" card) */
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+    .plat-tile {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; padding: 14px 6px; border-radius: 12px;
+      background: var(--bg-card-inner); border: 1px solid var(--border-hairline);
+      color: #e5e7eb; font-size: 11px; font-weight: 500; cursor: pointer; transition: 0.2s;
+    }
+    .plat-tile span.pt-icon { font-size: 18px; }
+    .plat-tile:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.22);
+      transform: translateY(-2px);
+    }
+
+    .upload-box {
+      padding: 13px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      margin-top: auto;
+    }
+
+    /* Data Cards, Tables, Inputs inside Secondary Views */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi-box {
+      padding: 14px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border-hairline);
+    }
+    .kpi-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); }
+    .kpi-val { font-size: 13.5px; font-weight: 600; color: #ffffff; margin-top: 5px; }
+
+    .dark-input, select.dark-select, input[type="number"].dark-input {
+      background: var(--bg-card-inner); border: 1px solid var(--border-hairline);
+      border-radius: 10px; color: #f8fafc; padding: 8px 12px; font-size: 12.5px; outline: none;
+    }
+    .btn-danger-pill {
+      padding: 6px 12px; border-radius: 8px; background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.35); color: #fca5a5; font-size: 11.5px; cursor: pointer;
+    }
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border-hairline); }
+    th { color: var(--text-secondary); font-size: 11px; text-transform: uppercase; }
+    pre.draft-pre {
+      background: #0d0e13; border: 1px solid var(--border-hairline); border-radius: 12px;
+      padding: 16px; font-size: 12px; color: #d1d5db; white-space: pre-wrap; max-height: 360px; overflow-y: auto;
+    }
+
+    /* Bottom Trust Strip matching Image 1 */
+    .trust-footer {
+      text-align: center;
+      margin-top: 26px;
+      color: var(--text-dim);
+      font-size: 11.5px;
+    }
+    .trust-logos {
+      display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
+      gap: 34px; margin-top: 12px; font-weight: 600; font-size: 13.5px; letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.32);
+    }
+
+    /* Auth Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 60;
+      background: rgba(6, 7, 10, 0.82); backdrop-filter: blur(12px);
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-card {
+      width: 100%; max-width: 440px; background: #16171d;
+      border: 1px solid var(--border-strong); border-radius: 20px; padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 11.5px; color: var(--text-secondary); margin-bottom: 5px; }
+    .form-group input, .form-group select { width: 100%; }
+
+    @media (max-width: 900px) {
+      .split-grid { grid-template-columns: 1fr; }
+      .obs-nav-center, .nav-links { display: none; }
+      .os-rail { width: 62px; }
+      .rail-btn { width: 52px; font-size: 9.5px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= 1. BRAND HERO HOME PAGE ================= -->
+  <section id="hero-page">
+    <header class="top-nav">
+      <div class="brand-logo" onclick="openWorkspace('chat')">
+        <svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="white" stroke-width="1.8">
+          <path d="M16 4 L29 26 H3 Z" stroke-linejoin="round" />
+          <path d="M10 26 L16 14 L22 26" stroke-opacity="0.7" />
+        </svg>
+        <span>BHARAT AGENTOS</span>
+      </div>
+
+      <nav class="nav-links">
+        <a onclick="scrollToHero()">HOME</a>
+        <a onclick="openWorkspace('verification')">SCHEMES</a>
+        <a onclick="openWorkspace('consent')">SECURITY</a>
+        <a onclick="openWorkspace('admin')">ADMIN OS</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="btn-link" onclick="openLoginModal()">LOGIN</button>
+        <button class="btn-pill-glass" onclick="openWorkspace('chat')">GET STARTED</button>
+      </div>
+    </header>
+
+    <main class="hero-center">
+      <svg class="arched-tagline" viewBox="0 0 560 76">
+        <defs><path id="archPath" d="M 30,66 Q 280,6 530,66" /></defs>
+        <text text-anchor="middle"><textPath href="#archPath" startOffset="50%">EMPOWERING INDIAN ENTERPRISE</textPath></text>
+      </svg>
+      <div class="editorial-stage">
+        <span class="editorial-word">BHARAT</span>
+        <div class="crystal-ring"></div>
+        <span class="editorial-word">AGENT</span>
+      </div>
+      <div class="hero-theme-line">Empowering Every Indian MSME With Intelligent Growth, Subsidies &amp; Trusted Compliance.</div>
+      <div class="hero-subline">AUTONOMOUS MSME ADVISOR • ZERO-TRUST GOVERNANCE • VOICE INTELLIGENCE</div>
+    </main>
+
+    <footer class="bottom-dock">
+      <button class="orb-btn" onclick="openWorkspace('chat')"><span class="orb-icon">🎙️</span><span class="orb-tip">24/7 Voice CA</span></button>
+      <button class="orb-btn" onclick="openWorkspace('verification')"><span class="orb-icon">🏛️</span><span class="orb-tip">Schemes &amp; HITL</span></button>
+      <button class="explore-circle" onclick="openWorkspace('chat')">EXPLORE</button>
+      <button class="orb-btn" onclick="openWorkspace('consent')"><span class="orb-icon">🔐</span><span class="orb-tip">DPDP &amp; Consent</span></button>
+      <button class="orb-btn" onclick="openWorkspace('drafts')"><span class="orb-icon">📄</span><span class="orb-tip">Auto-Draft Forms</span></button>
+    </footer>
+  </section>
+
+  <!-- ================= 2. IMAGE-1 INSPIRED DARK OBSIDIAN SAAS WORKSPACE ================= -->
+  <section id="workspace-page">
+    <div class="ws-wrapper">
+      <!-- Top Minimal Header -->
+      <header class="obs-navbar">
+        <div class="obs-brand" onclick="backToHome()">
+          <div class="obs-brand-badge">B</div>
+          <span>BharatAgentOS</span>
+        </div>
+
+        <nav class="obs-nav-center">
+          <a onclick="backToHome()">Home</a>
+          <a class="active" data-nav="chat" onclick="switchTab('chat')">AI Advisor</a>
+          <a data-nav="verification" onclick="switchTab('verification')">Verification &amp; HITL</a>
+          <a data-nav="drafts" onclick="switchTab('drafts')">Drafts &amp; Vault</a>
+          <a data-nav="consent" onclick="switchTab('consent')">Consent &amp; DPDP</a>
+          <a data-nav="admin" onclick="switchTab('admin')">Admin OS</a>
+        </nav>
+
+        <div class="obs-nav-right">
+          <select id="lang-select" class="pill-select">
+            <option value="English (Indian Business)">🌐 English</option>
+            <option value="हिन्दी (Hindi)">🌐 हिन्दी (Hindi)</option>
+            <option value="Hinglish (Conversational)">🌐 Hinglish</option>
+          </select>
+          <button class="btn-ghost-pill" onclick="openLoginModal()">🔑 Switch Role</button>
+          <button class="btn-white-pill" onclick="triggerPdfPicker()">⚡ Analyze PDF</button>
+        </div>
+      </header>
+
+      <!-- Centered Editorial Headline (Matching Image 1) -->
+      <div class="obs-hero-copy">
+        <div class="obs-tag-pill">
+          <span class="obs-tag-dot"></span>
+          <span id="top-status-pill">Smart way of MSME compliance • Zero-Trust MFA Active</span>
+        </div>
+        <h1>AI MSME advisor that<br/>makes you smarter.</h1>
+        <p>Get instant scheme eligibility, MUDRA &amp; PMFME analysis, and statutory GST/Udyam audits from your uploaded PDF in under a second.</p>
+        <div class="obs-cta-pair">
+          <button class="btn-ghost-pill" onclick="triggerPdfPicker()">📄 Analyze Uploaded PDF</button>
+          <button class="btn-white-pill" onclick="focusAskBar()">🎙️ Talk to AI Assistant</button>
+        </div>
+      </div>
+
+      <!-- FLOATING DARK FROSTED GLASS OS WINDOW -->
+      <div class="os-window">
+        <!-- Left Icon Rail -->
+        <aside class="os-rail">
+          <div class="rail-logo-circle" title="BharatAgentOS Core">✦</div>
+          <button class="rail-btn active" data-tab="chat" onclick="switchTab('chat')"><span class="r-icon">💬</span><span>Advisor</span></button>
+          <button class="rail-btn" data-tab="verification" onclick="switchTab('verification')"><span class="r-icon">🛡️</span><span>Verify</span></button>
+          <button class="rail-btn" data-tab="drafts" onclick="switchTab('drafts')"><span class="r-icon">📄</span><span>Drafts</span></button>
+          <button class="rail-btn" data-tab="consent" onclick="switchTab('consent')"><span class="r-icon">🔐</span><span>Consent</span></button>
+          <button class="rail-btn" data-tab="admin" onclick="switchTab('admin')"><span class="r-icon">⚙️</span><span>Admin</span></button>
+          <button class="rail-btn" onclick="triggerPdfPicker()" style="margin-top:auto;"><span class="r-icon">📤</span><span>PDF</span></button>
+        </aside>
+
+        <div class="os-main">
+          <!-- Window Top Spotlight Bar -->
+          <div class="os-win-topbar">
+            <div class="spotlight-bar">
+              <span style="color:var(--text-dim);">🔍</span>
+              <input type="text" id="chat-input" placeholder="Ask anything about benefits, MUDRA, PMFME, GST, or your PDF..." onkeydown="if(event.key==='Enter') sendChat()" />
+              <span class="kbd-badge">⌘ K</span>
+              <button class="btn-white-pill" style="padding:5px 12px; font-size:11.5px;" onclick="sendChat()">Ask</button>
+            </div>
+
+            <select id="tenant-switcher" class="pill-select" onchange="switchTenantProfile()">
+              <option value="agro">🌾 Kisan Agro (₹14L)</option>
+              <option value="textile">🧵 Kashi Silk (₹48L)</option>
+            </select>
+
+            <label style="font-size:11.5px; color:var(--text-secondary); display:flex; align-items:center; gap:5px; cursor:pointer;">
+              <input type="checkbox" id="voice-toggle" checked /> 🔊 Voice
+            </label>
+
+            <div class="os-user-pill" onclick="openLoginModal()" title="Switch Role / MFA / OIDC">
+              <div id="avatar-initial" class="avatar-dot">SP</div>
+              <span id="session-short">Owner • MFA ON</span>
+            </div>
+          </div>
+
+          <!-- Window Body -->
+          <div class="os-body">
+            <!-- VIEW 1: ADVISOR SPLIT VIEW (MATCHING IMAGE 1) -->
+            <div id="tab-chat" class="tab-pane">
+              <div class="split-grid">
+                <!-- Left Primary Human Chat & Intelligence Card -->
+                <div class="dark-panel">
+                  <div class="advisor-header">
+                    <div class="advisor-identity">
+                      <div class="advisor-avatar">CA</div>
+                      <div>
+                        <div style="font-size:14px; font-weight:600; color:#ffffff;">CA Aarav • Bharat MSME Advisor</div>
+                        <div style="font-size:11px; color:var(--text-secondary);"><span class="online-dot"></span>Online • Friendly Human &amp; Voice Support</div>
+                      </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <span class="amber-source-pill">✦ Verified Profile Context</span>
+                      <button class="btn-ghost-pill" style="padding:4px 10px; font-size:11px;" onclick="resetChat()">Reset</button>
+                    </div>
+                  </div>
+
+                  <div id="chat-box" class="chat-stream"></div>
+
+                  <div id="reply-chips" class="reply-chips">
+                    <button class="chip-btn" onclick="sendChat('Hi! What going on?')">👋 Say Hi</button>
+                    <button class="chip-btn" onclick="sendChat('Tell me about my PDF')">📄 My PDF Profile</button>
+                    <button class="chip-btn" onclick="sendChat('What benefits can I get?')">🌟 Eligible Benefits</button>
+                    <button class="chip-btn" onclick="sendChat('What should I do next?')">🚀 What Next?</button>
+                  </div>
+
+                  <div class="chat-composer">
+                    <button id="mic-btn" class="mic-btn" onclick="toggleVoiceMic()" title="Speak with CA Aarav (Voice Input)">🎙️</button>
+                    <input type="text" id="chat-msg-input" placeholder="Message CA Aarav naturally... (e.g. 'Hi', 'What benefits can I get?', 'Tell me more')" onkeydown="if(event.key==='Enter') sendChat()" />
+                    <button class="btn-white-pill" style="padding:7px 15px; font-size:12px;" onclick="sendChat()">Send ➤</button>
+                  </div>
+
+                  <div class="context-strip">
+                    <div id="profile-inline" style="font-size:11.5px; color:#d1d5db;">
+                      📄 <strong>Kisan Agro Food Processors</strong> • Sunil Patil • ₹14 Lakhs (GST Exempt)
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                      <button class="btn-ghost-pill" style="padding:4px 10px; font-size:11px;" onclick="sendChat('Tell me about my PDF')">Summarize PDF</button>
+                      <button class="btn-white-pill" style="padding:4px 11px; font-size:11px;" onclick="sendChat('What benefits can I get?')">⚡ Analyze Benefits</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right Side Card: Work with MSME Platforms + PDF Upload -->
+                <div class="dark-panel">
+                  <div style="font-size:15px; font-weight:600; color:#ffffff;">Work with MSME Portals</div>
+                  <div style="font-size:12px; color:var(--text-secondary); margin-top:3px;">1-click verified scheme &amp; statutory checks</div>
+
+                  <div class="tile-grid">
+                    <button class="plat-tile" onclick="switchTab('verification')"><span class="pt-icon">🪪</span><span>UIDAI</span></button>
+                    <button class="plat-tile" onclick="generateSpecificDraft('Udyam Registration')"><span class="pt-icon">🏭</span><span>Udyam</span></button>
+                    <button class="plat-tile" onclick="sendChat('Do I need GST registration?')"><span class="pt-icon">🧾</span><span>GST Sec 22</span></button>
+                    <button class="plat-tile" onclick="sendChat('Tell me about MUDRA loan')"><span class="pt-icon">🏦</span><span>MUDRA</span></button>
+                    <button class="plat-tile" onclick="sendChat('Explain PMFME scheme')"><span class="pt-icon">🌾</span><span>PMFME</span></button>
+                    <button class="plat-tile" onclick="sendChat('Top 10 government schemes')"><span class="pt-icon">✦</span><span>+10 Schemes</span></button>
+                  </div>
+
+                  <div class="upload-box">
+                    <div style="font-size:12px; font-weight:600; color:#ffffff; margin-bottom:7px;">📁 Encrypted PDF Vault Upload</div>
+                    <input type="file" id="pdf-upload" accept=".pdf" style="width:100%; font-size:11.5px; color:var(--text-secondary); margin-bottom:9px;" />
+                    <div style="display:flex; gap:8px;">
+                      <button class="btn-white-pill" style="flex:1; padding:7px 10px; font-size:11.5px;" onclick="uploadPdf()">🔍 Analyze &amp; Encrypt</button>
+                      <button class="btn-ghost-pill" style="padding:7px 10px; font-size:11.5px;" onclick="sendChat('My Aadhaar OTP is 445566')">🔒 Guard</button>
+                    </div>
+                    <div id="pdf-status" style="margin-top:8px; font-size:11.5px;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- VIEW 2: VERIFICATION & HITL APPROVALS -->
+            <div id="tab-verification" class="tab-pane" style="display:none;">
+              <div style="font-size:15px; font-weight:600; margin-bottom:12px;">🛡️ Multi-Dimensional Verification &amp; HITL Approvals</div>
+              <div id="verification-kpis" class="kpi-grid"></div>
+              <div id="verification-rec" style="font-size:12.5px; color:var(--accent-emerald); margin-bottom:16px;"></div>
+
+              <div class="dark-panel">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+                  <div style="font-size:14px; font-weight:600;">✋ Human-in-the-Loop (HITL) High-Risk Approval Queue</div>
+                  <button class="btn-white-pill" onclick="createHitlRequest()">📤 Request Submission Approval</button>
+                </div>
+                <div id="hitl-list"></div>
+              </div>
+            </div>
+
+            <!-- VIEW 3: DRAFTS & ENCRYPTED VAULT -->
+            <div id="tab-drafts" class="tab-pane" style="display:none;">
+              <div class="dark-panel" style="margin-bottom:16px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+                  <div style="font-size:14px; font-weight:600;">📄 Official Auto-Drafted Government Form</div>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <select id="scheme-select" class="pill-select">
+                      <option value="MUDRA Loan (Shishu/Kishor)">MUDRA Loan (Shishu/Kishor)</option>
+                      <option value="Udyam Registration">Udyam Registration</option>
+                      <option value="PMEGP Subsidy">PMEGP Subsidy</option>
+                    </select>
+                    <button class="btn-white-pill" onclick="generateDraft()">Generate Draft</button>
+                    <button class="btn-ghost-pill" onclick="downloadDraft()">📥 Download .TXT</button>
+                  </div>
+                </div>
+                <pre id="draft-output" class="draft-pre">Select a scheme above and click "Generate Draft" to auto-fill your official application.</pre>
+              </div>
+
+              <div class="dark-panel">
+                <div style="font-size:14px; font-weight:600; margin-bottom:8px;">🗄️ Tenant Encrypted Document Vault (Fernet AES At-Rest)</div>
+                <div class="table-wrap" id="vault-table"></div>
+              </div>
+            </div>
+
+            <!-- VIEW 4: CONSENT, DELEGATION & DPDP -->
+            <div id="tab-consent" class="tab-pane" style="display:none;">
+              <div class="dark-panel" style="margin-bottom:16px;">
+                <div style="font-size:14px; font-weight:600; margin-bottom:6px;">🔐 Purpose-Specific Consent Management (India DPDP Act)</div>
+                <div id="dpdp-notice" style="font-size:12px; color:var(--accent-ice); margin-bottom:12px;"></div>
+                <div id="consent-list" style="max-height:240px; overflow-y:auto;"></div>
+                <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+                  <button class="btn-ghost-pill" onclick="submitDpdp('access')">📦 Request Data Export (DPDP)</button>
+                  <button class="btn-danger-pill" onclick="submitDpdp('erasure')">🗑️ Exercise Right to Erasure</button>
+                </div>
+              </div>
+
+              <div class="dark-panel">
+                <div style="font-size:14px; font-weight:600; margin-bottom:10px;">🤝 Delegated Access (CA / Staff)</div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                  <input type="text" id="del-email" class="dark-input" value="ca.mehta@taxadvisors.in" placeholder="Advisor email" />
+                  <select id="del-role" class="dark-select">
+                    <option value="ca_advisor">Chartered Accountant / Advisor</option>
+                    <option value="business_employee">Business Employee</option>
+                  </select>
+                  <input type="number" id="del-days" class="dark-input" value="30" min="1" max="90" style="width:80px;" />
+                  <button class="btn-white-pill" onclick="inviteDelegate()">Invite &amp; Grant Access</button>
+                </div>
+                <div id="delegation-list"></div>
+              </div>
+            </div>
+
+            <!-- VIEW 5: STARTUP PLATFORM ADMIN -->
+            <div id="tab-admin" class="tab-pane" style="display:none;">
+              <div class="dark-panel">
+                <div style="font-size:14px; font-weight:600; margin-bottom:12px;">⚙️ Startup Platform Administration Dashboard (MFA Enforced)</div>
+                <div id="admin-content">Loading administrative telemetry...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Aligned Portals Trust Strip -->
+      <div class="trust-footer">
+        <div>Aligned with Official Indian MSME Statutory Infrastructure</div>
+        <div class="trust-logos">
+          <span>Ministry of MSME</span>
+          <span>Udyam Portal</span>
+          <span>MUDRA PMMY</span>
+          <span>KVIC PMEGP</span>
+          <span>MoFPI PMFME</span>
+          <span>UIDAI</span>
+          <span>GSTN</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= AUTHENTICATION / OIDC / MFA MODAL ================= -->
+  <div id="login-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <h3 style="font-size:17px;">🔐 Enterprise Identity &amp; MFA</h3>
+        <button class="btn-link" onclick="closeLoginModal()">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--text-secondary); margin-bottom:16px;">Authenticate via verified RBAC Persona, Password + TOTP MFA, or OAuth 2.0 / OIDC SSO.</p>
+
+      <div class="form-group">
+        <label>Quick Verified Persona (PBKDF2 + TOTP MFA + JWT)</label>
+        <select id="persona-select" class="dark-select">
+          <option value="agro_owner">Sunil Patil — MSME Owner (TEN-AGRO-001)</option>
+          <option value="textile_owner">Anjali Sharma — MSME Owner (TEN-TEXTILE-002)</option>
+          <option value="agro_emp">Ramesh Kulkarni — Business Employee</option>
+          <option value="ca">CA Arvind Mehta — Delegated CA Advisor</option>
+          <option value="compliance">Neha Deshmukh — Compliance Officer</option>
+          <option value="admin">Platform Super Admin (MFA Verified)</option>
+          <option value="support">Platform Support (Restricted)</option>
+        </select>
+      </div>
+      <button class="btn-white-pill" style="width:100%; margin-bottom:12px;" onclick="loginDemoPersona()">🔑 Sign In as Selected Persona</button>
+
+      <div style="display:flex; gap:10px; margin-bottom:14px;">
+        <button class="btn-ghost-pill" style="flex:1;" onclick="loginOidc('keycloak')">🛡️ Keycloak OIDC</button>
+        <button class="btn-ghost-pill" style="flex:1;" onclick="loginOidc('google')">🌐 Google OIDC</button>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border-hairline); margin-bottom:14px;" />
+      <div class="form-group">
+        <label>Manual Password + 6-Digit MFA Login</label>
+        <input type="text" id="manual-email" class="dark-input" placeholder="Email" style="margin-bottom:8px;" />
+        <input type="password" id="manual-pw" class="dark-input" placeholder="Password" style="margin-bottom:8px;" />
+        <input type="text" id="manual-totp" class="dark-input" placeholder="6-digit Authenticator Code (optional)" />
+      </div>
+      <button class="btn-ghost-pill" style="width:100%;" onclick="loginManual()">Authenticate Credentials</button>
+      <div id="auth-error" style="color:var(--accent-red); font-size:12px; margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <script>
+    let authToken = localStorage.getItem('bharat_jwt') || null;
+    let currentUser = null;
+    let chatHistory = [];
+
+    function getTenantContext() {
+      const pk = document.getElementById('tenant-switcher').value;
+      return {
+        profile_key: pk,
+        tenant_id: pk === 'textile' ? 'TEN-TEXTILE-002' : 'TEN-AGRO-001'
+      };
+    }
+
+    function openWorkspace(tabName = 'chat') {
+      document.getElementById('hero-page').style.display = 'none';
+      document.getElementById('workspace-page').style.display = 'block';
+      ensureAuthenticated().then(() => {
+        switchTab(tabName);
+        loadTenantState();
+      });
+    }
+
+    function backToHome() {
+      document.getElementById('workspace-page').style.display = 'none';
+      document.getElementById('hero-page').style.display = 'flex';
+    }
+
+    function scrollToHero() {
+      backToHome();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function triggerPdfPicker() {
+      switchTab('chat');
+      const inp = document.getElementById('pdf-upload');
+      if (inp) inp.click();
+    }
+
+    function focusAskBar() {
+      switchTab('chat');
+      const inp = document.getElementById('chat-input');
+      if (inp) inp.focus();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        focusAskBar();
+      }
+    });
+
+    function openLoginModal() {
+      document.getElementById('login-modal').style.display = 'flex';
+      document.getElementById('auth-error').textContent = '';
+    }
+    function closeLoginModal() {
+      document.getElementById('login-modal').style.display = 'none';
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.rail-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.obs-nav-center a[data-nav]').forEach(a => {
+        a.classList.toggle('active', a.dataset.nav === tabName);
+      });
+      document.querySelectorAll('.tab-pane').forEach(pane => {
+        pane.style.display = pane.id === `tab-${tabName}` ? 'block' : 'none';
+      });
+      if (tabName === 'admin') loadAdminOverview();
+    }
+
+    async function apiFetch(url, options = {}) {
+      const headers = options.headers || {};
+      if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+      if (!(options.body instanceof FormData) && !headers['Content-Type']) {
+        headers['Content-Type'] = 'application/json';
+      }
+      const resp = await fetch(url, { ...options, headers });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.detail || 'Request denied');
+      return data;
+    }
+
+    async function ensureAuthenticated() {
+      if (authToken) {
+        try {
+          currentUser = await apiFetch('/api/auth/me');
+          renderSessionBadge();
+          return;
+        } catch (e) {
+          authToken = null;
+          localStorage.removeItem('bharat_jwt');
+        }
+      }
+      const sess = await apiFetch('/api/auth/demo-persona', {
+        method: 'POST',
+        body: JSON.stringify({ persona: 'agro_owner' })
+      });
+      setSession(sess);
+    }
+
+    function setSession(sess) {
+      authToken = sess.access_token;
+      localStorage.setItem('bharat_jwt', authToken);
+      currentUser = sess;
+      if (sess.default_profile_key) {
+        document.getElementById('tenant-switcher').value = sess.default_profile_key;
+      }
+      renderSessionBadge();
+      if (chatHistory.length === 0) {
+        appendChatBubble('assistant', `Namaste ${sess.full_name || ''}! I am BharatAgentic, your autonomous MSME Compliance & Subsidy Consultant. Ask me about your PDF profile, eligible schemes, MUDRA loans, PMFME, or GST rules.`);
+      }
+    }
+
+    function renderSessionBadge() {
+      if (!currentUser) return;
+      const initials = (currentUser.full_name || 'BA').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      document.getElementById('avatar-initial').textContent = initials;
+      document.getElementById('session-short').textContent = `${currentUser.role.replace('_', ' ')} • MFA ${currentUser.mfa_verified ? 'ON' : 'OFF'}`;
+      document.getElementById('top-status-pill').textContent =
+        `Smart MSME Compliance • ${currentUser.role} • Tenant ${currentUser.tenant_id} • MFA ${currentUser.mfa_verified ? 'ON' : 'OFF'}`;
+    }
+
+    async function quickSwitchAdmin() {
+      const sess = await apiFetch('/api/auth/demo-persona', {
+        method: 'POST',
+        body: JSON.stringify({ persona: 'admin' })
+      });
+      setSession(sess);
+      loadAdminOverview();
+    }
+
+    async function loginDemoPersona() {
+      try {
+        const p = document.getElementById('persona-select').value;
+        const sess = await apiFetch('/api/auth/demo-persona', {
+          method: 'POST',
+          body: JSON.stringify({ persona: p })
+        });
+        setSession(sess);
+        closeLoginModal();
+        if (document.getElementById('workspace-page').style.display !== 'block') {
+          openWorkspace('chat');
+        } else {
+          loadTenantState();
+          loadAdminOverview();
+        }
+      } catch (e) {
+        document.getElementById('auth-error').textContent = e.message;
+      }
+    }
+
+    async function loginOidc(provider) {
+      try {
+        const sess = await apiFetch('/api/auth/oidc', {
+          method: 'POST',
+          body: JSON.stringify({ provider })
+        });
+        setSession(sess);
+        closeLoginModal();
+        openWorkspace('chat');
+      } catch (e) {
+        document.getElementById('auth-error').textContent = e.message;
+      }
+    }
+
+    async function loginManual() {
+      try {
+        const sess = await apiFetch('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: document.getElementById('manual-email').value,
+            password: document.getElementById('manual-pw').value,
+            totp_code: document.getElementById('manual-totp').value || null
+          })
+        });
+        if (sess.status === 'MFA_REQUIRED') {
+          document.getElementById('auth-error').textContent = sess.message;
+          return;
+        }
+        setSession(sess);
+        closeLoginModal();
+        openWorkspace('chat');
+      } catch (e) {
+        document.getElementById('auth-error').textContent = e.message;
+      }
+    }
+
+    function switchTenantProfile() { loadTenantState(); }
+
+    async function loadTenantState() {
+      if (!authToken) return;
+      const { tenant_id, profile_key } = getTenantContext();
+      try {
+        const state = await apiFetch(`/api/tenant/state?tenant_id=${tenant_id}&profile_key=${profile_key}`);
+        const p = state.profile;
+        document.getElementById('profile-inline').innerHTML =
+          `📄 <strong>${p.Business_Name}</strong> • ${p.Owner_Name} • ₹${p.Estimated_Turnover} (${p.Location})`;
+
+        const v = state.verification;
+        document.getElementById('verification-kpis').innerHTML = `
+          <div class="kpi-box"><div class="kpi-label">UIDAI Aadhaar Linkage</div><div class="kpi-val">${v.UIDAI_Aadhaar_PAN_Link}</div></div>
+          <div class="kpi-box"><div class="kpi-label">Udyam Registration</div><div class="kpi-val">${v.Udyam_Registration}</div></div>
+          <div class="kpi-box"><div class="kpi-label">GST Statutory Status</div><div class="kpi-val">${v.GST_Statutory_Status}</div></div>
+          <div class="kpi-box"><div class="kpi-label">Bank Penny-Drop Check</div><div class="kpi-val">${v.Bank_Penny_Drop}</div></div>
+        `;
+        document.getElementById('verification-rec').textContent = `💡 Recommendation: ${v.Action_Recommendation}`;
+
+        document.getElementById('dpdp-notice').textContent = state.privacy_notice;
+        document.getElementById('consent-list').innerHTML = state.consents.map(c => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--border-hairline); gap:10px;">
+            <div>
+              <strong style="font-size:12.5px;">${c.title}</strong> <span style="color:var(--text-dim); font-size:11px;">(${c.purpose})</span><br/>
+              <span style="font-size:11px; color:var(--text-secondary);">${c.collected} • External: ${c.external_services}</span>
+            </div>
+            <button class="${c.granted ? 'btn-danger-pill' : 'btn-white-pill'}" style="padding:6px 12px; font-size:11.5px;" onclick="toggleConsent('${c.purpose}', ${!c.granted})">
+              ${c.granted ? 'Withdraw' : 'Grant Consent'}
+            </button>
+          </div>
+        `).join('');
+
+        document.getElementById('delegation-list').innerHTML = state.delegations.length ? state.delegations.map(d => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--border-hairline); font-size:12px;">
+            <span><strong>${d.delegate_email}</strong> (${d.delegate_role}) • <strong>${d.status.toUpperCase()}</strong> • Expires ${d.expires_at.slice(0,10)}</span>
+            ${d.status === 'active' ? `<button class="btn-danger-pill" onclick="revokeDelegate('${d.delegation_id}')">Revoke</button>` : ''}
+          </div>
+        `).join('') : '<div style="font-size:12px; color:var(--text-dim);">No active CA delegations.</div>';
+
+        document.getElementById('hitl-list').innerHTML = state.approvals.length ? state.approvals.map(a => `
+          <div class="kpi-box" style="margin-bottom:10px; background:var(--bg-card-inner);">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:13px;">${a.approval_id} • ${a.action}</strong>
+              <span class="obs-tag-pill" style="margin:0;">${a.status}</span>
+            </div>
+            <div style="font-size:12px; margin:6px 0; color:var(--text-secondary);">${a.payload_summary} → <em>${a.destination}</em></div>
+            ${a.status === 'PENDING' ? `
+              <div style="display:flex; gap:10px; align-items:center; margin-top:8px; flex-wrap:wrap;">
+                <label style="font-size:12px;"><input type="checkbox" id="mfa-${a.approval_id}" /> Confirm Fresh MFA</label>
+                <button class="btn-white-pill" style="padding:6px 12px; font-size:11.5px;" onclick="decideHitl('${a.approval_id}', true)">✅ Approve &amp; Execute</button>
+                <button class="btn-danger-pill" onclick="decideHitl('${a.approval_id}', false)">❌ Reject</button>
+              </div>
+            ` : `<div style="font-size:12px; color:var(--accent-emerald);">Result: ${a.execution_result || a.status}</div>`}
+          </div>
+        `).join('') : '<div style="font-size:12px; color:var(--text-dim);">No pending approval requests. Click above to trigger a HITL approval workflow.</div>';
+
+        document.getElementById('vault-table').innerHTML = state.vault_docs.length ? `
+          <table>
+            <thead><tr><th>Doc ID</th><th>Filename</th><th>Key Version</th><th>Masked Aadhaar</th><th>Retention</th><th>Status</th></tr></thead>
+            <tbody>${state.vault_docs.map(d => `
+              <tr><td>${d.doc_id}</td><td>${d.filename}</td><td>${d.key_id}</td><td>${d.aadhaar_masked}</td><td>${d.retention_until.slice(0,10)}</td><td>${d.deleted_at ? 'ERASED (DPDP)' : 'ENCRYPTED'}</td></tr>
+            `).join('')}</tbody>
+          </table>` : '<div style="font-size:12px; color:var(--text-dim);">No encrypted documents stored in vault yet.</div>';
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function formatMarkdownSafe(raw) {
+      const escaped = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return escaped
+        .replace(/^###\s+(.+)$/gm, '<div style="font-size:14px;font-weight:600;color:#ffffff;margin:8px 0 4px;">$1</div>')
+        .replace(/^---$/gm, '<hr style="border:none;border-top:1px solid rgba(255,255,255,0.1);margin:8px 0;">')
+        .replace(/\*\*(.+?)\*\*/g, '<strong style="color:#ffffff;">$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        .replace(/`([^`]+)`/g, '<code style="background:rgba(255,255,255,0.1);padding:1px 5px;border-radius:4px;">$1</code>');
+    }
+
+    function formatTimeNow() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function appendChatBubble(role, text, audioB64 = null) {
+      const box = document.getElementById('chat-box');
+      const row = document.createElement('div');
+      row.className = `chat-row ${role}`;
+
+      const avatar = document.createElement('div');
+      avatar.className = `chat-mini-avatar ${role}`;
+      if (role === 'assistant') {
+        avatar.textContent = 'CA';
+      } else {
+        const initials = (currentUser?.full_name || 'You').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        avatar.textContent = initials;
+      }
+
+      const wrap = document.createElement('div');
+      wrap.className = 'chat-bubble-wrap';
+
+      const meta = document.createElement('div');
+      meta.className = 'chat-meta';
+      meta.textContent = role === 'assistant' ? `CA Aarav • ${formatTimeNow()}` : `${currentUser?.full_name || 'You'} • ${formatTimeNow()}`;
+
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+      if (role === 'assistant') {
+        div.innerHTML = formatMarkdownSafe(text);
+      } else {
+        div.textContent = text;
+      }
+      if (audioB64) {
+        const audio = document.createElement('audio');
+        audio.controls = true;
+        audio.style.display = 'block';
+        audio.style.marginTop = '8px';
+        audio.style.height = '32px';
+        audio.src = `data:audio/mp3;base64,${audioB64}`;
+        div.appendChild(audio);
+      }
+
+      wrap.appendChild(meta);
+      wrap.appendChild(div);
+      row.appendChild(avatar);
+      row.appendChild(wrap);
+      box.appendChild(row);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function showTypingIndicator() {
+      const box = document.getElementById('chat-box');
+      const el = document.createElement('div');
+      el.id = 'typing-indicator';
+      el.className = 'typing-row';
+      el.innerHTML = '<span>CA Aarav is thinking</span><span class="typing-dots"><span></span><span></span><span></span></span>';
+      box.appendChild(el);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function hideTypingIndicator() {
+      const el = document.getElementById('typing-indicator');
+      if (el) el.remove();
+    }
+
+    function updateSuggestionChips(replyText) {
+      const chips = document.getElementById('reply-chips');
+      if (!chips) return;
+      const lower = replyText.toLowerCase();
+      if (lower.includes('draft') || lower.includes('prepare')) {
+        chips.innerHTML = `
+          <button class="chip-btn" onclick="sendChat('Yes, draft it')">✅ Yes, draft it!</button>
+          <button class="chip-btn" onclick="sendChat('What documents do I need?')">📄 Required Documents</button>
+          <button class="chip-btn" onclick="sendChat('How do I apply?')">🚀 Application Steps</button>
+          <button class="chip-btn" onclick="sendChat('What should I do next?')">🧭 What Next?</button>
+        `;
+      } else if (lower.includes('scheme') || lower.includes('mudra') || lower.includes('pmegp') || lower.includes('pmfme')) {
+        chips.innerHTML = `
+          <button class="chip-btn" onclick="sendChat('Am I eligible?')">🎯 Am I Eligible?</button>
+          <button class="chip-btn" onclick="sendChat('Tell me more')">🔍 Tell Me More</button>
+          <button class="chip-btn" onclick="sendChat('Why?')">💡 Why?</button>
+          <button class="chip-btn" onclick="sendChat('Can you prepare my application?')">📝 Draft Form</button>
+        `;
+      }
+    }
+
+    function toggleVoiceMic() {
+      const btn = document.getElementById('mic-btn');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        alert('Voice microphone dictation requires Chrome/Edge Web Speech support.');
+        return;
+      }
+      const rec = new SpeechRec();
+      const langVal = document.getElementById('lang-select').value;
+      rec.lang = langVal.includes('Hindi') || langVal.includes('हिन्दी') ? 'hi-IN' : 'en-IN';
+      rec.interimResults = false;
+      btn.classList.add('listening');
+      rec.onresult = (event) => {
+        const spoken = event.results[0][0].transcript;
+        document.getElementById('chat-msg-input').value = spoken;
+        sendChat(spoken);
+      };
+      rec.onerror = () => btn.classList.remove('listening');
+      rec.onend = () => btn.classList.remove('listening');
+      rec.start();
+    }
+
+    async function sendChat(overrideText = null) {
+      switchTab('chat');
+      const spotInput = document.getElementById('chat-input');
+      const msgInput = document.getElementById('chat-msg-input');
+      const rawMsg = overrideText || (msgInput && msgInput.value.trim()) || (spotInput && spotInput.value.trim()) || '';
+      const message = rawMsg.trim();
+      if (!message) return;
+      if (!overrideText) {
+        if (msgInput) msgInput.value = '';
+        if (spotInput) spotInput.value = '';
+      }
+
+      appendChatBubble('user', message);
+      chatHistory.push({ role: 'user', content: message });
+      showTypingIndicator();
+
+      const { tenant_id, profile_key } = getTenantContext();
+      try {
+        const res = await apiFetch('/api/chat', {
+          method: 'POST',
+          body: JSON.stringify({
+            message,
+            tenant_id,
+            profile_key,
+            language: document.getElementById('lang-select').value,
+            voice_enabled: document.getElementById('voice-toggle').checked,
+            history: chatHistory
+          })
+        });
+        hideTypingIndicator();
+        appendChatBubble('assistant', res.reply, res.audio_b64);
+        chatHistory.push({ role: 'assistant', content: res.reply });
+        updateSuggestionChips(res.reply);
+      } catch (e) {
+        hideTypingIndicator();
+        appendChatBubble('assistant', `🔒 Error: ${e.message}`);
+      }
+    }
+
+    function resetChat() {
+      chatHistory = [];
+      document.getElementById('chat-box').innerHTML = '';
+      appendChatBubble('assistant', `Hey ${currentUser?.full_name?.split(' ')[0] || 'there'}! Fresh slate 😊 How can I help your business today?`);
+    }
+
+    async function uploadPdf() {
+      const fileInput = document.getElementById('pdf-upload');
+      if (!fileInput.files.length) return alert('Select a PDF file first.');
+      const { tenant_id } = getTenantContext();
+      const fd = new FormData();
+      fd.append('tenant_id', tenant_id);
+      fd.append('file', fileInput.files[0]);
+      try {
+        const res = await apiFetch('/api/upload-pdf', { method: 'POST', body: fd });
+        const statusEl = document.getElementById('pdf-status');
+        if (res.status === 'REJECTED') {
+          statusEl.innerHTML = `<span style="color:var(--accent-red);">🚫 ${res.error}</span>`;
+        } else {
+          statusEl.innerHTML = `<span style="color:var(--accent-emerald);">✅ Encrypted &amp; Loaded: ${res.profile.Business_Name}</span>`;
+          loadTenantState();
+        }
+      } catch (e) {
+        document.getElementById('pdf-status').innerHTML = `<span style="color:var(--accent-red);">🔒 ${e.message}</span>`;
+      }
+    }
+
+    async function generateSpecificDraft(schemeName) {
+      document.getElementById('scheme-select').value = schemeName;
+      await generateDraft();
+    }
+
+    async function generateDraft() {
+      const { tenant_id, profile_key } = getTenantContext();
+      try {
+        const res = await apiFetch('/api/draft', {
+          method: 'POST',
+          body: JSON.stringify({
+            scheme_name: document.getElementById('scheme-select').value,
+            tenant_id,
+            profile_key
+          })
+        });
+        document.getElementById('draft-output').textContent = res.draft;
+        switchTab('drafts');
+      } catch (e) {
+        alert(`🔒 Blocked: ${e.message}`);
+      }
+    }
+
+    function downloadDraft() {
+      const text = document.getElementById('draft-output').textContent;
+      const blob = new Blob([text], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'government_application_draft.txt';
+      a.click();
+    }
+
+    async function toggleConsent(purpose, grant) {
+      const { tenant_id } = getTenantContext();
+      await apiFetch('/api/consent/toggle', { method: 'POST', body: JSON.stringify({ tenant_id, purpose, grant }) });
+      loadTenantState();
+    }
+
+    async function inviteDelegate() {
+      const { tenant_id } = getTenantContext();
+      try {
+        await apiFetch('/api/delegation/invite', {
+          method: 'POST',
+          body: JSON.stringify({
+            tenant_id,
+            delegate_email: document.getElementById('del-email').value,
+            delegate_role: document.getElementById('del-role').value,
+            valid_days: parseInt(document.getElementById('del-days').value || '30', 10)
+          })
+        });
+        loadTenantState();
+      } catch (e) {
+        alert(`🔒 Denied: ${e.message}`);
+      }
+    }
+
+    async function revokeDelegate(delegationId) {
+      const { tenant_id } = getTenantContext();
+      await apiFetch('/api/delegation/revoke', { method: 'POST', body: JSON.stringify({ tenant_id, delegation_id: delegationId }) });
+      loadTenantState();
+    }
+
+    async function createHitlRequest() {
+      const { tenant_id } = getTenantContext();
+      await apiFetch('/api/hitl/request', {
+        method: 'POST',
+        body: JSON.stringify({ tenant_id, action: 'submit_application', payload_summary: 'Official Loan / Subsidy Application Filing' })
+      });
+      loadTenantState();
+    }
+
+    async function decideHitl(approvalId, approve) {
+      const { tenant_id } = getTenantContext();
+      const mfaBox = document.getElementById(`mfa-${approvalId}`);
+      try {
+        await apiFetch('/api/hitl/decide', {
+          method: 'POST',
+          body: JSON.stringify({
+            approval_id: approvalId,
+            tenant_id,
+            approve,
+            fresh_mfa_confirmed: mfaBox ? mfaBox.checked : false
+          })
+        });
+        loadTenantState();
+      } catch (e) {
+        alert(`🔒 Blocked: ${e.message}`);
+      }
+    }
+
+    async function submitDpdp(requestType) {
+      const { tenant_id } = getTenantContext();
+      try {
+        const res = await apiFetch('/api/dpdp/request', {
+          method: 'POST',
+          body: JSON.stringify({ tenant_id, request_type: requestType, notes: 'User triggered via Web UI' })
+        });
+        alert(`DPDP ${requestType.toUpperCase()} Request ${res.status} (${res.request_id})`);
+        loadTenantState();
+      } catch (e) {
+        alert(`🔒 Denied: ${e.message}`);
+      }
+    }
+
+    async function loadAdminOverview() {
+      const el = document.getElementById('admin-content');
+      try {
+        const data = await apiFetch('/api/admin/overview');
+        el.innerHTML = `
+          <div class="kpi-grid">
+            <div class="kpi-box"><div class="kpi-label">Database &amp; RLS</div><div class="kpi-val">${data.health.database_sqlite} (RLS Ready)</div></div>
+            <div class="kpi-box"><div class="kpi-label">Key Version</div><div class="kpi-val">${data.health.active_encryption_key_id}</div></div>
+            <div class="kpi-box"><div class="kpi-label">Audit Chain Valid</div><div class="kpi-val">${data.health.audit_hash_chain_valid ? '✅ VALID' : '❌ BROKEN'}</div></div>
+            <div class="kpi-box"><div class="kpi-label">Total Audit Events</div><div class="kpi-val">${data.health.audit_total_records}</div></div>
+          </div>
+          <h4 style="margin:12px 0 6px; font-size:12.5px; color:var(--accent-ice);">AI Agent Authorization Matrix</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tool</th><th>Permission</th><th>Consent</th><th>Risk</th><th>HITL Mandatory</th></tr></thead>
+              <tbody>${data.permission_matrix.map(m => `<tr><td>${m.tool}</td><td>${m.permission}</td><td>${m.consent}</td><td>${m.risk}</td><td>${m.hitl}</td></tr>`).join('')}</tbody>
+            </table>
+          </div>
+          <h4 style="margin:14px 0 6px; font-size:12.5px; color:var(--accent-ice);">Latest Immutable Audit Events</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Correlation</th><th>Actor Role</th><th>Tenant</th><th>Action</th><th>Decision</th><th>Outcome</th></tr></thead>
+              <tbody>${data.audit_logs.slice(0, 8).map(a => `<tr><td>${a.correlation_id}</td><td>${a.actor_role}</td><td>${a.tenant_id}</td><td>${a.action}</td><td>${a.decision}</td><td>${a.outcome}</td></tr>`).join('')}</tbody>
+            </table>
+          </div>
+        `;
+      } catch (e) {
+        el.innerHTML = `
+          <div style="padding:20px; border-radius:14px; background:rgba(224,122,63,0.08); border:1px solid rgba(224,122,63,0.32); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+            <div>
+              <div style="font-size:14px; font-weight:600; color:#f4a261; margin-bottom:4px;">🔒 MFA-Protected Super Admin Access Required</div>
+              <div style="font-size:12.5px; color:var(--text-secondary);">Zero-Trust RBAC blocked cross-tenant/non-admin access (${e.message}). Authenticate with MFA Super Admin to inspect platform telemetry.</div>
+            </div>
+            <button class="btn-white-pill" onclick="quickSwitchAdmin()">🔑 Switch to Super Admin (MFA)</button>
+          </div>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>
