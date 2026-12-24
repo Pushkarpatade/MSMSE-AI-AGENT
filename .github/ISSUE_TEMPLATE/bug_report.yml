@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a reproducible problem in this project.
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: "Check existing issues first. Do not include passwords, API keys, personal data, or sensitive logs. For security concerns, use private vulnerability reporting if it is enabled."
+  - type: input
+    id: summary
+    attributes:
+      label: What went wrong?
+      description: A concise, specific summary.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include the project area and relevant configuration, with secrets removed.
+      placeholder: "1. Configure ...\n2. Run ...\n3. Observe ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Runtime, operating system, and deployment mode.
+    validations:
+      required: false
